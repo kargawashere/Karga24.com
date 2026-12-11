@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>karga24</title>
+  <style>
+    :root {
+      --bg: #0c0d0e;
+      --fg: #e6e7e2;
+      --dim: #8a8d86;
+      --accent: #d4342b;
+      --line: #2b2e2c;
+      --paper: #1a1c1b;
+      --mono: "Courier New", ui-monospace, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    body.light {
+      --bg: #efeee8;
+      --fg: #161716;
+      --dim: #5d605a;
+      --accent: #b1231c;
+      --line: #c9c8c0;
+      --paper: #e3e2da;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s, color 0.3s;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.2rem 2rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--fg);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+    }
+    .logo svg { width: 36px; height: 36px; fill: var(--fg); }
+    .logo .eye { fill: var(--bg); }
+    .logo b { color: var(--accent); font-weight: 400; }
+    .controls { display: flex; gap: 0.6rem; align-items: center; }
+    .theme-toggle, .lang button {
+      background: none;
+      border: 1px solid var(--line);
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+    }
+    .theme-toggle:hover, .lang button:hover { color: var(--fg); }
+    .lang { display: flex; }
+    .lang button + button { border-left: none; }
+    .lang button.active { color: var(--bg); background: var(--fg); }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+    .hero {
+      position: relative;
+      border: 1px solid var(--line);
+      padding: 2.5rem 2rem 2rem;
+      margin-bottom: 2.5rem;
+      background: var(--paper);
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--accent);
+    }
+    .hero::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+    .hero::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .stamp {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      padding: 0.2rem 0.6rem;
+      letter-spacing: 0.25em;
+      transform: rotate(-3deg);
+      margin-bottom: 1.5rem;
+    }
+    .kicker {
+      font-family: var(--mono);
+      color: var(--dim);
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.2rem;
+    }
+    .lead { color: var(--dim); font-size: 1.1rem; max-width: 36rem; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2rem;
+    }
+    .tabs button {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      padding: 0.7rem 1rem;
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+    .tabs button:hover { color: var(--fg); }
+    .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .panel h2 { font-weight: 600; font-size: 1.3rem; margin-bottom: 1.2rem; }
+    .item {
+      position: relative;
+      padding: 1.5rem;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+    .item h3 { font-size: 1.4rem; font-weight: 600; margin: 0.4rem 0; }
+    .item p { color: var(--dim); }
+
+    .comments {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--line);
+    }
+    .comments h2 { font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem; }
+    #comment-form { display: grid; gap: 0.6rem; margin-bottom: 1.5rem; }
+    #comment-form input, #comment-form textarea {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 0.6rem 0.8rem;
+    }
+    #comment-form button {
+      justify-self: start;
+      background: var(--fg);
+      color: var(--bg);
+      border: none;
+      font-family: var(--mono);
+      padding: 0.6rem 1.2rem;
+      cursor: pointer;
+    }
+    #comment-list { list-style: none; display: grid; gap: 0.8rem; }
+    #comment-list li {
+      border-left: 2px solid var(--accent);
+      padding: 0.6rem 0.9rem;
+      background: var(--paper);
+    }
+    #comment-list strong { font-family: var(--mono); font-size: 0.85rem; }
+    #comment-list p { color: var(--dim); }
+    .note { font-family: var(--mono); font-size: 0.72rem; color: var(--dim); margin-top: 1rem; }
+
+    footer {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      color: var(--dim);
+    }
+    footer p { font-family: var(--mono); font-size: 0.85rem; }
+    footer .small { font-size: 0.72rem; margin-top: 0.3rem; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="#" class="logo" aria-label="karga24">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M4 30 C9 19 21 14 31 18 L43 13 L38 21 C42 26 40 35 32 37 C25 40 13 38 4 30 Z" />
+        <circle cx="30" cy="22" r="1.6" class="eye" />
+      </svg>
+      <span>karga<b>24</b></span>
+    </a>
+    <div class="controls">
+      <button type="button" class="theme-toggle" id="theme" aria-label="Dark mode">
+        <span data-i18n="themeLabel"></span>
+      </button>
+      <div class="lang" role="group" aria-label="Dil / Language">
+        <button type="button" data-lang="tr" class="active">TR</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="meta">
+        <span data-i18n="metaFile"></span>
+        <span data-i18n="metaAuthor"></span>
+      </div>
+      <span class="stamp" data-i18n="stamp"></span>
+      <p class="kicker" data-i18n="kicker"></p>
+      <h1 data-i18n="heroTitle"></h1>
+      <p class="lead" data-i18n="heroLead"></p>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="articles" class="active" data-i18n="tabArticles"></button>
+      <button type="button" role="tab" data-tab="bulletins" data-i18n="tabBulletins"></button>
+      <button type="button" role="tab" data-tab="data" data-i18n="tabData"></button>
+      <button type="button" role="tab" data-tab="maps" data-i18n="tabMaps"></button>
+      <button type="button" role="tab" data-tab="podcast" data-i18n="tabPodcast"></button>
+    </nav>
+
+    <section class="panel active" data-panel="articles">
+      <h2 data-i18n="artPanel"></h2>
+      <article class="item">
+        <span class="tag" data-i18n="artTag"></span>
+        <h3 data-i18n="art1Title"></h3>
+        <p data-i18n="art1Excerpt"></p>
+      </article>
+    </section>
+
+    <section class="panel" data-panel="bulletins">
+      <h2 data-i18n="bulPanel"></h2>
+      <article class="item">
+        <span class="tag" data-i18n="bulTag"></span>
+        <h3 data-i18n="bul1Title"></h3>
+        <p data-i18n="bul1Excerpt"></p>
+      </article>
+    </section>
+
+    <section class="panel" data-panel="data">
+      <h2 data-i18n="datPanel"></h2>
+      <article class="item">
+        <span class="tag" data-i18n="datTag"></span>
+        <h3 data-i18n="dat1Title"></h3>
+        <p data-i18n="dat1Excerpt"></p>
+      </article>
+    </section>
+
+    <section class="panel" data-panel="maps">
+      <h2 data-i18n="mapPanel"></h2>
+      <article class="item">
+        <span class="tag" data-i18n="mapTag"></span>
+        <h3 data-i18n="map1Title"></h3>
+        <p data-i18n="map1Excerpt"></p>
+      </article>
+    </section>
+
+    <section class="panel" data-panel="podcast">
+      <h2 data-i18n="podPanel"></h2>
+      <article class="item">
+        <span class="tag" data-i18n="podTag"></span>
+        <h3 data-i18n="pod1Title"></h3>
+        <p data-i18n="pod1Excerpt"></p>
+      </article>
+    </section>
+
+    <section class="comments">
+      <h2 data-i18n="commentsTitle"></h2>
+      <form id="comment-form">
+        <input type="text" id="c-name" maxlength="40" data-i18n-placeholder="namePh" required>
+        <textarea id="c-text" rows="3" maxlength="500" data-i18n-placeholder="msgPh" required></textarea>
+        <button type="submit" data-i18n="send"></button>
+      </form>
+      <ul id="comment-list"></ul>
+      <p class="note" data-i18n="commentsNote"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="footerFounder"></p>
+    <p class="small" data-i18n="footerNote"></p>
+  </footer>
+
+  <script>
+    const dict = {
+      tr: {
+        themeLabel: "KARANLIK / AYDINLIK",
+        metaFile: "DOSYA NO: KRG-24-001",
+        metaAuthor: "YAZAR: BERKAN YEŞİLESMA",
+        stamp: "ARŞİV",
+        kicker: "dış politika · uluslararası ilişkiler",
+        heroTitle: "Kehanet değil, gözlem.",
+        heroLead: "Güç, diplomasi ve sessiz anlaşmalar üzerine raporlar ve makaleler. Resmi açıklamaların arkasına bakan bir karga.",
+        tabArticles: "Makaleler",
+        tabBulletins: "Bülten",
+        tabData: "Veri Raporları",
+        tabMaps: "Harita / İnfografik",
+        tabPodcast: "Podcast",
+        artPanel: "Makaleler",
+        artTag: "Makale",
+        art1Title: "Taslak: Büyük güçlerin sessiz rekabeti",
+        art1Excerpt: "Örnek yazı. Gerçek içerikleri birlikte yazacağız.",
+        bulPanel: "Bülten",
+        bulTag: "Kısa not",
+        bul1Title: "Taslak: Bu hafta izlenen üç sinyal",
+        bul1Excerpt: "Örnek kısa not. Haftalık bülten formatını birlikte belirleyeceğiz.",
+        datPanel: "Veri Raporları",
+        datTag: "Rapor",
+        dat1Title: "Taslak: Savunma harcamalarının karşılaştırması",
+        dat1Excerpt: "Örnek veri raporu. Kaynak ve grafik yapısını sonra konuşacağız.",
+        mapPanel: "Harita / İnfografik",
+        mapTag: "İnfografik",
+        map1Title: "Taslak: Anlaşma ağları haritası",
+        map1Excerpt: "Örnek harita. Etkileşimli görseller ileride eklenecek.",
+        podPanel: "Podcast",
+        podTag: "Bölüm",
+        pod1Title: "Taslak: İlk bölüm",
+        pod1Excerpt: "Örnek bölüm açıklaması. Ses kaydı henüz yok.",
+        commentsTitle: "Yorumlar",
+        namePh: "Adın",
+        msgPh: "Yorumun",
+        send: "GÖNDER",
+        commentsNote: "Yorumlar şimdilik yalnızca bu tarayıcıda görünür. Herkese açık yorumlar için sunucu kurulumu gerekir.",
+        footerFounder: "kurucu: Berkan Yeşilesma",
+        footerNote: "karga24 · prototip"
+      },
+      en: {
+        themeLabel: "DARK / LIGHT",
+        metaFile: "FILE NO: KRG-24-001",
+        metaAuthor: "AUTHOR: BERKAN YEŞİLESMA",
+        stamp: "ARCHIVE",
+        kicker: "foreign policy · international relations",
+        heroTitle: "Not prophecy. Observation.",
+        heroLead: "Reports and essays on power, diplomacy and quiet agreements. A crow looking behind official statements.",
+        tabArticles: "Essays",
+        tabBulletins: "Bulletin",
+        tabData: "Data Reports",
+        tabMaps: "Maps / Infographics",
+        tabPodcast: "Podcast",
+        artPanel: "Essays",
+        artTag: "Essay",
+        art1Title: "Draft: The quiet rivalry of great powers",
+        art1Excerpt: "Sample text. We will write the real content together.",
+        bulPanel: "Bulletin",
+        bulTag: "Short note",
+        bul1Title: "Draft: Three signals this week",
+        bul1Excerpt: "Sample short note. We will shape the weekly bulletin format together.",
+        datPanel: "Data Reports",
+        datTag: "Report",
+        dat1Title: "Draft: Comparing defense spending",
+        dat1Excerpt: "Sample data report. We will discuss sources and chart structure later.",
+        mapPanel: "Maps / Infographics",
+        mapTag: "Infographic",
+        map1Title: "Draft: Map of agreement networks",
+        map1Excerpt: "Sample map. Interactive visuals will come later.",
+        podPanel: "Podcast",
+        podTag: "Episode",
+        pod1Title: "Draft: First episode",
+        pod1Excerpt: "Sample episode description. No audio yet.",
+        commentsTitle: "Comments",
+        namePh: "Your name",
+        msgPh: "Your comment",
+        send: "SEND",
+        commentsNote: "Comments are currently visible only in this browser. Public comments require a server setup.",
+        footerFounder: "founder: Berkan Yeşilesma",
+        footerNote: "karga24 · prototype"
+      }
+    };
+
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = dict[lang][el.dataset.i18n];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = dict[lang][el.dataset.i18nPlaceholder];
+      });
+      document.querySelectorAll(".lang button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+      localStorage.setItem("karga24-lang", lang);
+    }
+
+    function setTheme(light) {
+      document.body.classList.toggle("light", light);
+      localStorage.setItem("karga24-theme", light ? "light" : "dark");
+    }
+
+    function showTab(name) {
+      document.querySelectorAll(".tabs button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.classList.toggle("active", p.dataset.panel === name);
+      });
+    }
+
+    const COMMENTS_KEY = "karga24-comments";
+
+    function renderComments() {
+      const list = document.getElementById("comment-list");
+      const comments = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "[]");
+      list.replaceChildren(...comments.map((c) => {
+        const li = document.createElement("li");
+        const strong = document.createElement("strong");
+        strong.textContent = c.name;
+        const p = document.createElement("p");
+        p.textContent = c.text;
+        li.append(strong, p);
+        return li;
+      }));
+    }
+
+    document.querySelectorAll(".lang button").forEach((btn) => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+
+    document.getElementById("theme").addEventListener("click", () => {
+      setTheme(!document.body.classList.contains("light"));
+    });
+
+    document.querySelectorAll(".tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => showTab(btn.dataset.tab));
+    });
+
+    document.getElementById("comment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("c-name").value.trim();
+      const text = document.getElementById("c-text").value.trim();
+      if (!name || !text) return;
+      const comments = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "[]");
+      comments.unshift({ name, text });
+      localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+      e.target.reset();
+      renderComments();
+    });
+
+    setLang(localStorage.getItem("karga24-lang") || "tr");
+    setTheme(localStorage.getItem("karga24-theme") === "light");
+    renderComments();
+  </script>
+</body>
+</html>
