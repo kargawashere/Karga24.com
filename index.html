@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>karga24 · dış politika ve uluslararası ilişkiler</title>
+  <link rel="icon" href="logo.png">
   <meta name="description" content="Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,6 +89,16 @@
       padding: 2px 7px;
       margin-left: 4px;
       font-size: 18px;
+    }
+    .logo-img {
+      height: 42px;
+      width: auto;
+      margin-right: 10px;
+      mix-blend-mode: multiply;
+    }
+    body.dark .logo-img {
+      filter: invert(1);
+      mix-blend-mode: screen;
     }
     nav.menu {
       display: flex;
@@ -337,7 +348,7 @@
 
   <header class="top">
     <div class="top-in">
-      <a href="#" class="logo" aria-label="karga24">karga<span class="num">24</span></a>
+      <a href="#" class="logo" aria-label="karga24"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></a>
       <nav class="menu">
         <a href="#yazilar" data-nav="yazilar" data-i18n="navEssays"></a>
         <a href="#bulten" data-nav="bulten" data-i18n="navBulletin"></a>
@@ -484,7 +495,7 @@
   </main>
 
   <footer>
-    <div class="logo">karga<span class="num">24</span></div>
+    <div class="logo"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></div>
   </footer>
 
   <script>
