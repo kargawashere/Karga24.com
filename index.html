@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>karga24 · dış politika ve uluslararası ilişkiler</title>
   <meta name="description" content="Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #ffffff;
@@ -14,7 +17,7 @@
       --dim: #5c5f61;
       --accent: #d4342b;
       --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --mono: "Courier New", ui-monospace, monospace;
+      --mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
     }
     body.dark {
       --bg: #0e0f10;
@@ -39,20 +42,21 @@
     .infobar {
       border-bottom: 1px solid var(--ink);
       font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.04em;
       color: var(--dim);
     }
-    .infobar-in {
+    .clocks {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 6px 16px;
+      padding: 7px 16px;
       display: flex;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
+    .clock { white-space: nowrap; }
+    .clock b { color: var(--ink); font-weight: 700; margin-left: 4px; }
 
     header.top {
       position: sticky;
@@ -72,7 +76,6 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 0;
       font-weight: 800;
       font-size: 22px;
       letter-spacing: -0.03em;
@@ -86,7 +89,6 @@
       margin-left: 4px;
       font-size: 18px;
     }
-    .logo .dot { color: var(--accent); }
     nav.menu {
       display: flex;
       gap: 4px;
@@ -103,19 +105,63 @@
       border: 1px solid transparent;
     }
     nav.menu a:hover { background: var(--soft); border-color: var(--line); }
-    .tools { display: flex; gap: 8px; align-items: center; }
-    .tool {
-      background: none;
+    nav.menu a.active { background: var(--ink); color: var(--bg); }
+
+    .tools { display: flex; gap: 10px; align-items: center; }
+
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 13px;
-      font-weight: 600;
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      transition: transform 0.2s, background 0.2s;
     }
-    .tool:hover { background: var(--soft); }
-    .tool.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .theme-btn:hover { transform: rotate(-12deg); }
+
+    .lang-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-switch::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      background: var(--ink);
+      border-radius: 999px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-switch[data-active="en"]::before { transform: translateX(100%); }
+    .lang-switch button {
+      position: relative;
+      z-index: 1;
+      background: none;
+      border: none;
+      padding: 6px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      transition: color 0.3s;
+    }
+    .lang-switch button.active { color: var(--bg); }
 
     main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+
+    .view { display: none; }
+    .view.active { display: block; }
 
     .hero {
       display: grid;
@@ -128,6 +174,7 @@
       overflow: hidden;
       background: var(--bg);
       transition: background 0.2s;
+      display: block;
     }
     .card:hover { background: var(--soft); }
     .card-body { padding: 18px; }
@@ -143,7 +190,6 @@
     .meta { font-size: 13px; color: var(--dim); }
     .card h2 { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 10px; }
     .card h3 { font-size: 19px; line-height: 1.3; margin: 6px 0 6px; font-weight: 700; }
-    .card p { color: var(--dim); font-size: 15px; }
 
     .art-img {
       height: 300px;
@@ -210,7 +256,6 @@
       align-items: center;
       padding: 18px 8px;
       border-bottom: 1px solid var(--line);
-      border-radius: 0;
       transition: background 0.15s;
     }
     .row:hover { background: var(--soft); }
@@ -223,6 +268,19 @@
     }
     .row h4 { font-size: 17px; font-weight: 700; line-height: 1.35; }
     .row .meta { white-space: nowrap; }
+
+    .view-head { padding: 28px 0 8px; }
+    .view-head .label { margin-bottom: 10px; }
+    .view-head h1 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 10px; }
+    .view-head p { color: var(--dim); max-width: 640px; }
+    .empty {
+      margin-top: 32px;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      padding: 28px;
+      color: var(--dim);
+      text-align: center;
+    }
 
     .about {
       margin-top: 48px;
@@ -252,7 +310,7 @@
       text-align: center;
       color: var(--dim);
     }
-    footer .logo { justify-content: center; margin-bottom: 8px; }
+    footer .logo { justify-content: center; margin-bottom: 8px; color: var(--ink); }
     footer p { font-size: 14px; margin-top: 4px; }
 
     @media (max-width: 900px) {
@@ -263,234 +321,187 @@
       nav.menu { display: none; }
       .card h2 { font-size: 24px; }
       .art-img { height: 220px; }
+      .view-head h1 { font-size: 30px; }
     }
     @media (max-width: 560px) {
       .row { grid-template-columns: 1fr; gap: 6px; }
       .row .meta { white-space: normal; }
+      .clocks { justify-content: flex-start; }
     }
   </style>
 </head>
 <body>
   <div class="infobar">
-    <div class="infobar-in">
-      <span data-i18n="infoLeft"></span>
-      <span data-i18n="infoRight"></span>
-    </div>
+    <div class="clocks" id="clocks"></div>
   </div>
 
   <header class="top">
     <div class="top-in">
-      <a href="#" class="logo" aria-label="karga24">karga<span class="num">24</span><span class="dot">.</span></a>
+      <a href="#" class="logo" aria-label="karga24">karga<span class="num">24</span></a>
       <nav class="menu">
-        <a href="#" data-i18n="navEssays"></a>
-        <a href="#" data-i18n="navBulletin"></a>
-        <a href="#" data-i18n="navData"></a>
-        <a href="#" data-i18n="navMaps"></a>
-        <a href="#" data-i18n="navPodcast"></a>
-        <a href="#" data-i18n="navAbout"></a>
+        <a href="#yazilar" data-nav="yazilar" data-i18n="navEssays"></a>
+        <a href="#bulten" data-nav="bulten" data-i18n="navBulletin"></a>
+        <a href="#veri" data-nav="veri" data-i18n="navData"></a>
+        <a href="#harita" data-nav="harita" data-i18n="navMaps"></a>
+        <a href="#podcast" data-nav="podcast" data-i18n="navPodcast"></a>
+        <a href="#hakkinda" data-nav="hakkinda" data-i18n="navAbout"></a>
       </nav>
       <div class="tools">
-        <button type="button" class="tool" id="theme" data-i18n="themeLabel"></button>
-        <button type="button" class="tool" data-lang="tr">TR</button>
-        <button type="button" class="tool" data-lang="en">EN</button>
+        <button type="button" class="theme-btn" id="theme" aria-label="Tema"></button>
+        <div class="lang-switch" id="lang">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <a href="#" class="card">
-        <div class="art-img"><span data-i18n="featImg"></span></div>
-        <div class="card-body">
-          <span class="label" data-i18n="featLabel"></span>
-          <h2 data-i18n="featTitle"></h2>
-          <p class="meta" data-i18n="featMeta"></p>
+    <section class="view" data-view="home">
+      <section class="hero">
+        <a href="#yazilar" class="card">
+          <div class="art-img"><span data-i18n="featImg"></span></div>
+          <div class="card-body">
+            <span class="label" data-i18n="featLabel"></span>
+            <h2 data-i18n="featTitle"></h2>
+            <p class="meta" data-i18n="featMeta"></p>
+          </div>
+        </a>
+        <div class="side">
+          <a href="#bulten" class="card">
+            <div class="thumb"></div>
+            <div class="card-body">
+              <span class="label" data-i18n="s1Label"></span>
+              <h3 data-i18n="s1Title"></h3>
+              <p class="meta" data-i18n="s1Meta"></p>
+            </div>
+          </a>
+          <a href="#veri" class="card">
+            <div class="thumb b"></div>
+            <div class="card-body">
+              <span class="label" data-i18n="s2Label"></span>
+              <h3 data-i18n="s2Title"></h3>
+              <p class="meta" data-i18n="s2Meta"></p>
+            </div>
+          </a>
         </div>
-      </a>
-      <div class="side">
-        <a href="#" class="card">
-          <div class="thumb"></div>
-          <div class="card-body">
-            <span class="label" data-i18n="s1Label"></span>
-            <h3 data-i18n="s1Title"></h3>
-            <p class="meta" data-i18n="s1Meta"></p>
-          </div>
-        </a>
-        <a href="#" class="card">
-          <div class="thumb b"></div>
-          <div class="card-body">
-            <span class="label" data-i18n="s2Label"></span>
-            <h3 data-i18n="s2Title"></h3>
-            <p class="meta" data-i18n="s2Meta"></p>
-          </div>
-        </a>
+      </section>
+
+      <div class="section-title">
+        <h2 data-i18n="catsTitle"></h2>
       </div>
+      <section class="cats">
+        <a href="#yazilar" class="cat"><span class="num">01</span><strong data-i18n="cat1"></strong><span class="arrow">→</span></a>
+        <a href="#bulten" class="cat"><span class="num">02</span><strong data-i18n="cat2"></strong><span class="arrow">→</span></a>
+        <a href="#veri" class="cat"><span class="num">03</span><strong data-i18n="cat3"></strong><span class="arrow">→</span></a>
+        <a href="#harita" class="cat"><span class="num">04</span><strong data-i18n="cat4"></strong><span class="arrow">→</span></a>
+        <a href="#podcast" class="cat"><span class="num">05</span><strong data-i18n="cat5"></strong><span class="arrow">→</span></a>
+      </section>
+
+      <div class="section-title">
+        <h2 data-i18n="latestTitle"></h2>
+        <a href="#yazilar" data-i18n="seeAll"></a>
+      </div>
+      <section class="list">
+        <a href="#yazilar" class="row">
+          <span class="tag" data-i18n="l1Tag"></span>
+          <h4 data-i18n="l1Title"></h4>
+          <span class="meta" data-i18n="l1Date"></span>
+        </a>
+        <a href="#bulten" class="row">
+          <span class="tag" data-i18n="l2Tag"></span>
+          <h4 data-i18n="l2Title"></h4>
+          <span class="meta" data-i18n="l2Date"></span>
+        </a>
+        <a href="#podcast" class="row">
+          <span class="tag" data-i18n="l3Tag"></span>
+          <h4 data-i18n="l3Title"></h4>
+          <span class="meta" data-i18n="l3Date"></span>
+        </a>
+      </section>
+
+      <section class="about">
+        <div>
+          <h2 data-i18n="aboutTitle"></h2>
+          <p data-i18n="aboutText"></p>
+        </div>
+        <a href="#hakkinda" class="btn" data-i18n="aboutBtn"></a>
+      </section>
     </section>
 
-    <div class="section-title">
-      <h2 data-i18n="catsTitle"></h2>
-    </div>
-    <section class="cats">
-      <a href="#" class="cat"><span class="num">01</span><strong data-i18n="cat1"></strong><span class="arrow">→</span></a>
-      <a href="#" class="cat"><span class="num">02</span><strong data-i18n="cat2"></strong><span class="arrow">→</span></a>
-      <a href="#" class="cat"><span class="num">03</span><strong data-i18n="cat3"></strong><span class="arrow">→</span></a>
-      <a href="#" class="cat"><span class="num">04</span><strong data-i18n="cat4"></strong><span class="arrow">→</span></a>
-      <a href="#" class="cat"><span class="num">05</span><strong data-i18n="cat5"></strong><span class="arrow">→</span></a>
+    <section class="view" data-view="yazilar">
+      <div class="view-head">
+        <span class="label" data-i18n="navEssays"></span>
+        <h1 data-i18n="yT"></h1>
+        <p data-i18n="yD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
     </section>
 
-    <div class="section-title">
-      <h2 data-i18n="latestTitle"></h2>
-      <a href="#" data-i18n="seeAll"></a>
-    </div>
-    <section class="list">
-      <a href="#" class="row">
-        <span class="tag" data-i18n="l1Tag"></span>
-        <h4 data-i18n="l1Title"></h4>
-        <span class="meta" data-i18n="l1Date"></span>
-      </a>
-      <a href="#" class="row">
-        <span class="tag" data-i18n="l2Tag"></span>
-        <h4 data-i18n="l2Title"></h4>
-        <span class="meta" data-i18n="l2Date"></span>
-      </a>
-      <a href="#" class="row">
-        <span class="tag" data-i18n="l3Tag"></span>
-        <h4 data-i18n="l3Title"></h4>
-        <span class="meta" data-i18n="l3Date"></span>
-      </a>
+    <section class="view" data-view="bulten">
+      <div class="view-head">
+        <span class="label" data-i18n="navBulletin"></span>
+        <h1 data-i18n="bT"></h1>
+        <p data-i18n="bD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
     </section>
 
-    <section class="about">
-      <div>
-        <h2 data-i18n="aboutTitle"></h2>
+    <section class="view" data-view="veri">
+      <div class="view-head">
+        <span class="label" data-i18n="navData"></span>
+        <h1 data-i18n="vT"></h1>
+        <p data-i18n="vD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
+
+    <section class="view" data-view="harita">
+      <div class="view-head">
+        <span class="label" data-i18n="navMaps"></span>
+        <h1 data-i18n="hT"></h1>
+        <p data-i18n="hD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
+
+    <section class="view" data-view="podcast">
+      <div class="view-head">
+        <span class="label" data-i18n="navPodcast"></span>
+        <h1 data-i18n="pT"></h1>
+        <p data-i18n="pD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
+
+    <section class="view" data-view="hakkinda">
+      <div class="view-head">
+        <span class="label" data-i18n="navAbout"></span>
+        <h1 data-i18n="aboutTitle"></h1>
         <p data-i18n="aboutText"></p>
       </div>
-      <a href="#" class="btn" data-i18n="aboutBtn"></a>
     </section>
   </main>
 
   <footer>
-    <div class="logo">karga<span class="num">24</span><span class="dot">.</span></div>
-    <p data-i18n="footerFounder"></p>
-    <p data-i18n="footerNote"></p>
+    <div class="logo">karga<span class="num">24</span></div>
   </footer>
 
   <script>
     const dict = {
       tr: {
-        infoLeft: "dış politika · uluslararası ilişkiler",
-        infoRight: "kurucu: Berkan Yeşilesma",
+        cAnkara: "Ankara",
+        cWashington: "Washington DC",
+        cMoscow: "Moskova",
+        cBeijing: "Pekin",
+        cTelAviv: "Tel Aviv",
+        cTehran: "Tahran",
         navEssays: "Yazılar",
         navBulletin: "Bülten",
         navData: "Veri",
         navMaps: "Harita",
         navPodcast: "Podcast",
         navAbout: "Hakkında",
-        themeLabel: "Koyu / Açık",
-        featImg: "Öne çıkan yazı",
-        featLabel: "Makale",
-        featTitle: "Taslak: Büyük güçlerin sessiz rekabeti",
-        featMeta: "Berkan Yeşilesma · örnek içerik",
-        s1Label: "Bülten",
-        s1Title: "Taslak: Bu hafta izlenen üç sinyal",
-        s1Meta: "Örnek kısa not",
-        s2Label: "Veri",
-        s2Title: "Taslak: Savunma harcamalarının karşılaştırması",
-        s2Meta: "Örnek veri raporu",
-        catsTitle: "Bölümler",
-        cat1: "Yazılar",
-        cat2: "Bülten",
-        cat3: "Veri Raporları",
-        cat4: "Harita / İnfografik",
-        cat5: "Podcast",
-        latestTitle: "Son içerikler",
-        seeAll: "Tümünü gör",
-        l1Tag: "Makale",
-        l1Title: "Taslak: Anlaşma ağları ve sessiz diplomasi",
-        l1Date: "Örnek",
-        l2Tag: "Rapor",
-        l2Title: "Taslak: Küçük devletlerin manevra alanı",
-        l2Date: "Örnek",
-        l3Tag: "Podcast",
-        l3Title: "Taslak: İlk bölüm",
-        l3Date: "Örnek",
-        aboutTitle: "karga24 nedir?",
-        aboutText: "Resmi açıklamaların arkasına bakan bağımsız bir dış politika yayını. Raporlar, makaleler ve veriyle konuşan analizler.",
-        aboutBtn: "Hakkında →",
-        footerFounder: "kurucu: Berkan Yeşilesma",
-        footerNote: "karga24 · prototip"
-      },
-      en: {
-        infoLeft: "foreign policy · international relations",
-        infoRight: "founder: Berkan Yeşilesma",
-        navEssays: "Essays",
-        navBulletin: "Bulletin",
-        navData: "Data",
-        navMaps: "Maps",
-        navPodcast: "Podcast",
-        navAbout: "About",
-        themeLabel: "Dark / Light",
-        featImg: "Featured essay",
-        featLabel: "Essay",
-        featTitle: "Draft: The quiet rivalry of great powers",
-        featMeta: "Berkan Yeşilesma · sample content",
-        s1Label: "Bulletin",
-        s1Title: "Draft: Three signals this week",
-        s1Meta: "Sample short note",
-        s2Label: "Data",
-        s2Title: "Draft: Comparing defense spending",
-        s2Meta: "Sample data report",
-        catsTitle: "Sections",
-        cat1: "Essays",
-        cat2: "Bulletin",
-        cat3: "Data Reports",
-        cat4: "Maps / Infographics",
-        cat5: "Podcast",
-        latestTitle: "Latest",
-        seeAll: "See all",
-        l1Tag: "Essay",
-        l1Title: "Draft: Agreement networks and quiet diplomacy",
-        l1Date: "Sample",
-        l2Tag: "Report",
-        l2Title: "Draft: The room for maneuver of small states",
-        l2Date: "Sample",
-        l3Tag: "Podcast",
-        l3Title: "Draft: First episode",
-        l3Date: "Sample",
-        aboutTitle: "What is karga24?",
-        aboutText: "An independent foreign policy outlet that looks behind official statements. Reports, essays and analysis that speak through data.",
-        aboutBtn: "About →",
-        footerFounder: "founder: Berkan Yeşilesma",
-        footerNote: "karga24 · prototype"
-      }
-    };
-
-    function setLang(lang) {
-      document.documentElement.lang = lang;
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        el.textContent = dict[lang][el.dataset.i18n];
-      });
-      document.querySelectorAll("[data-lang]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === lang);
-      });
-      localStorage.setItem("karga24-lang", lang);
-    }
-
-    function setTheme(dark) {
-      document.body.classList.toggle("dark", dark);
-      localStorage.setItem("karga24-theme", dark ? "dark" : "light");
-    }
-
-    document.querySelectorAll("[data-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => setLang(btn.dataset.lang));
-    });
-
-    document.getElementById("theme").addEventListener("click", () => {
-      setTheme(!document.body.classList.contains("dark"));
-    });
-
-    setLang(localStorage.getItem("karga24-lang") || "tr");
-    setTheme(localStorage.getItem("karga24-theme") === "dark");
-  </script>
-</body>
-</html>
+        themeLight: "Açık moda geç",
+        themeDark: "Koyu moda geç",
+        featImg: "Öne çıkan y
