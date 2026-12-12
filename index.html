@@ -691,5 +691,75 @@
     showView();
     setInterval(renderClocks, 30000);
   </script>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const sb = createClient("https://rqoiwebhqpqbkkhmlehf.supabase.co", "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo");
+
+    const CAT = {
+      yazilar: { tr: "Makale", en: "Essay" },
+      bulten: { tr: "Bülten", en: "Bulletin" },
+      veri: { tr: "Veri", en: "Data" },
+      harita: { tr: "Harita", en: "Map" },
+      podcast: { tr: "Podcast", en: "Podcast" }
+    };
+
+    const lang = () => (document.documentElement.lang === "en" ? "en" : "tr");
+    const fmtDate = (s) => new Date(s).toLocaleDateString(lang() === "en" ? "en-GB" : "tr-TR");
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+
+    function rowEl(a) {
+      const row = el("a", "row");
+      row.href = "#" + a.category;
+      row.append(el("span", "tag", CAT[a.category][lang()]), el("h4", null, a.title), el("span", "meta", fmtDate(a.created_at)));
+      return row;
+    }
+
+    function fillCard(card, a, h) {
+      card.href = "#" + a.category;
+      card.querySelector(".card-body").replaceChildren(
+        el("span", "label", CAT[a.category][lang()]),
+        el(h, null, a.title),
+        el("p", "meta", fmtDate(a.created_at))
+      );
+    }
+
+    async function loadPublished() {
+      const { data, error } = await sb
+        .from("articles")
+        .select("*")
+        .eq("published", true)
+        .order("created_at", { ascending: false });
+      if (error || !data || !data.length) return;
+
+      const hero = document.querySelector(".hero > a.card");
+      fillCard(hero, data[0], "h2");
+
+      document.querySelectorAll(".side > a.card").forEach((card, i) => {
+        if (data[i + 1]) fillCard(card, data[i + 1], "h3");
+      });
+
+      const latest = document.querySelector('[data-view="home"] .list');
+      latest.replaceChildren(...data.slice(0, 3).map(rowEl));
+
+      Object.keys(CAT).forEach((cat) => {
+        const items = data.filter((a) => a.category === cat);
+        if (!items.length) return;
+        const view = document.querySelector(`[data-view="${cat}"]`);
+        const list = el("div", "list");
+        list.append(...items.map(rowEl));
+        view.querySelector(".empty").replaceWith(list);
+      });
+    }
+
+    loadPublished();
+  </script>
 </body>
 </html>
