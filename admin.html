@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>karga24 · panel</title>
+  <title>karga24 · dış politika ve uluslararası ilişkiler</title>
+  <meta name="description" content="Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -19,335 +19,747 @@
       --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
     }
+    body.dark {
+      --bg: #0e0f10;
+      --soft: #17181a;
+      --line: #2a2c2e;
+      --ink: #eeeeee;
+      --dim: #9a9ea1;
+      --accent: #ff5a4f;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--ink); font-family: var(--sans); min-height: 100vh; }
-    button, input, select, textarea { font: inherit; color: inherit; }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; }
-    .head {
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+
+    .infobar {
+      border-bottom: 1px solid var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+    }
+    .clocks {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 7px 16px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
       gap: 12px;
-      border-bottom: 1px solid var(--ink);
-      padding-bottom: 14px;
-      margin-bottom: 28px;
+      flex-wrap: wrap;
     }
-    .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.03em; }
-    .logo .num { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 1px 6px; margin-left: 3px; }
-    .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
-    .btn {
-      background: var(--ink);
-      color: var(--bg);
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
-    .btn.danger { background: none; color: var(--accent); border: 1px solid var(--line); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .card { border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 24px; }
-    .card h2 { font-size: 18px; margin-bottom: 16px; }
-    .field { display: grid; gap: 6px; margin-bottom: 14px; }
-    .field label { font-size: 13px; font-weight: 600; color: var(--dim); }
-    .field input, .field select, .field textarea {
-      border: 1px solid var(--line);
-      background: var(--soft);
-      border-radius: 10px;
-      padding: 10px 12px;
-      width: 100%;
-    }
-    .field textarea { min-height: 140px; resize: vertical; }
-    .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 14px; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .status { font-size: 14px; color: var(--dim); }
-    .status.error { color: var(--accent); }
-    .list { display: grid; gap: 0; }
-    .item {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 14px 4px;
+    .clock { white-space: nowrap; }
+    .clock b { color: var(--ink); font-weight: 700; margin-left: 4px; }
+
+    header.top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
       border-bottom: 1px solid var(--line);
     }
-    .item h3 { font-size: 16px; line-height: 1.35; }
-    .item .meta { font-size: 13px; color: var(--dim); margin-top: 2px; }
-    .pill {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      margin-right: 6px;
+    .top-in {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
-    .pill.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .hidden { display: none !important; }
+    .logo {
+      display: flex;
+      align-items: center;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .logo .num {
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 8px;
+      padding: 2px 7px;
+      margin-left: 4px;
+      font-size: 18px;
+    }
+    nav.menu {
+      display: flex;
+      gap: 4px;
+      margin-left: 24px;
+      overflow-x: auto;
+      flex: 1;
+    }
+    nav.menu a {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 15px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    nav.menu a:hover { background: var(--soft); border-color: var(--line); }
+    nav.menu a.active { background: var(--ink); color: var(--bg); }
+
+    .tools { display: flex; gap: 10px; align-items: center; }
+
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .theme-btn:hover { transform: rotate(-12deg); }
+
+    .lang-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-switch::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      background: var(--ink);
+      border-radius: 999px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-switch[data-active="en"]::before { transform: translateX(100%); }
+    .lang-switch button {
+      position: relative;
+      z-index: 1;
+      background: none;
+      border: none;
+      padding: 6px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      transition: color 0.3s;
+    }
+    .lang-switch button.active { color: var(--bg); }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg);
+      transition: background 0.2s;
+      display: block;
+    }
+    .card:hover { background: var(--soft); }
+    .card-body { padding: 18px; }
+    .label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .meta { font-size: 13px; color: var(--dim); }
+    .card h2 { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 10px; }
+    .card h3 { font-size: 19px; line-height: 1.3; margin: 6px 0 6px; font-weight: 700; }
+
+    .art-img {
+      height: 300px;
+      background:
+        radial-gradient(circle at 75% 30%, rgba(212,52,43,0.85) 0 9%, transparent 9.5%),
+        linear-gradient(135deg, #1b1d1f 0%, #3a3e42 55%, #222426 100%);
+      position: relative;
+    }
+    .art-img span {
+      position: absolute;
+      left: 16px;
+      bottom: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #d8d8d8;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .side { display: grid; gap: 16px; }
+    .side .card-body { padding: 14px 16px; }
+    .side .thumb {
+      height: 120px;
+      background: linear-gradient(160deg, #e3e4e5, #c7c9cb);
+      border-bottom: 1px solid var(--line);
+    }
+    .side .thumb.b { background: linear-gradient(160deg, #f5d9d6, #e9a79f); }
+    body.dark .side .thumb { background: linear-gradient(160deg, #222426, #2f3336); }
+    body.dark .side .thumb.b { background: linear-gradient(160deg, #3a2320, #5a2d28); }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 48px 0 16px;
+    }
+    .section-title h2 { font-size: 22px; letter-spacing: -0.02em; }
+    .section-title a { font-size: 14px; font-weight: 600; color: var(--accent); }
+
+    .cats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .cat {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 130px;
+      transition: background 0.2s;
+    }
+    .cat:hover { background: var(--soft); }
+    .cat .num { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+    .cat strong { font-size: 17px; font-weight: 700; }
+    .cat .arrow { align-self: flex-end; font-size: 18px; }
+
+    .list { border-top: 1px solid var(--line); }
+    .row {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 8px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.15s;
+    }
+    .row:hover { background: var(--soft); }
+    .row .tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    .row h4 { font-size: 17px; font-weight: 700; line-height: 1.35; }
+    .row .meta { white-space: nowrap; }
+
+    .view-head { padding: 28px 0 8px; }
+    .view-head .label { margin-bottom: 10px; }
+    .view-head h1 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 10px; }
+    .view-head p { color: var(--dim); max-width: 640px; }
+    .empty {
+      margin-top: 32px;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      padding: 28px;
+      color: var(--dim);
+      text-align: center;
+    }
+
+    .about {
+      margin-top: 48px;
+      border: 1px solid var(--ink);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .about h2 { font-size: 28px; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .about p { color: var(--dim); }
+    .about .btn {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      justify-self: end;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--dim);
+    }
+    footer .logo { justify-content: center; margin-bottom: 8px; color: var(--ink); }
+    footer p { font-size: 14px; margin-top: 4px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .cats { grid-template-columns: repeat(2, 1fr); }
+      .about { grid-template-columns: 1fr; }
+      .about .btn { justify-self: start; }
+      nav.menu { display: none; }
+      .card h2 { font-size: 24px; }
+      .art-img { height: 220px; }
+      .view-head h1 { font-size: 30px; }
+    }
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; gap: 6px; }
+      .row .meta { white-space: normal; }
+      .clocks { justify-content: flex-start; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="head">
-      <div class="logo">karga<span class="num">24</span></div>
-      <div id="session-bar" class="hidden">
-        <button type="button" class="btn ghost" id="logout">Çıkış</button>
+  <div class="infobar">
+    <div class="clocks" id="clocks"></div>
+  </div>
+
+  <header class="top">
+    <div class="top-in">
+      <a href="#" class="logo" aria-label="karga24">karga<span class="num">24</span></a>
+      <nav class="menu">
+        <a href="#yazilar" data-nav="yazilar" data-i18n="navEssays"></a>
+        <a href="#bulten" data-nav="bulten" data-i18n="navBulletin"></a>
+        <a href="#veri" data-nav="veri" data-i18n="navData"></a>
+        <a href="#harita" data-nav="harita" data-i18n="navMaps"></a>
+        <a href="#podcast" data-nav="podcast" data-i18n="navPodcast"></a>
+        <a href="#hakkinda" data-nav="hakkinda" data-i18n="navAbout"></a>
+      </nav>
+      <div class="tools">
+        <button type="button" class="theme-btn" id="theme" aria-label="Tema"></button>
+        <div class="lang-switch" id="lang">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
       </div>
     </div>
+  </header>
 
-    <section id="login-view" class="card hidden">
-      <h2>Panel girişi</h2>
-      <form id="login-form">
-        <div class="field">
-          <label for="email">E-posta</label>
-          <input id="email" type="email" autocomplete="username" required>
+  <main>
+    <section class="view" data-view="home">
+      <section class="hero">
+        <a href="#yazilar" class="card">
+          <div class="art-img"><span data-i18n="featImg"></span></div>
+          <div class="card-body">
+            <span class="label" data-i18n="featLabel"></span>
+            <h2 data-i18n="featTitle"></h2>
+            <p class="meta" data-i18n="featMeta"></p>
+          </div>
+        </a>
+        <div class="side">
+          <a href="#bulten" class="card">
+            <div class="thumb"></div>
+            <div class="card-body">
+              <span class="label" data-i18n="s1Label"></span>
+              <h3 data-i18n="s1Title"></h3>
+              <p class="meta" data-i18n="s1Meta"></p>
+            </div>
+          </a>
+          <a href="#veri" class="card">
+            <div class="thumb b"></div>
+            <div class="card-body">
+              <span class="label" data-i18n="s2Label"></span>
+              <h3 data-i18n="s2Title"></h3>
+              <p class="meta" data-i18n="s2Meta"></p>
+            </div>
+          </a>
         </div>
-        <div class="field">
-          <label for="password">Şifre</label>
-          <input id="password" type="password" autocomplete="current-password" required>
+      </section>
+
+      <div class="section-title">
+        <h2 data-i18n="catsTitle"></h2>
+      </div>
+      <section class="cats">
+        <a href="#yazilar" class="cat"><span class="num">01</span><strong data-i18n="cat1"></strong><span class="arrow">→</span></a>
+        <a href="#bulten" class="cat"><span class="num">02</span><strong data-i18n="cat2"></strong><span class="arrow">→</span></a>
+        <a href="#veri" class="cat"><span class="num">03</span><strong data-i18n="cat3"></strong><span class="arrow">→</span></a>
+        <a href="#harita" class="cat"><span class="num">04</span><strong data-i18n="cat4"></strong><span class="arrow">→</span></a>
+        <a href="#podcast" class="cat"><span class="num">05</span><strong data-i18n="cat5"></strong><span class="arrow">→</span></a>
+      </section>
+
+      <div class="section-title">
+        <h2 data-i18n="latestTitle"></h2>
+        <a href="#yazilar" data-i18n="seeAll"></a>
+      </div>
+      <section class="list">
+        <a href="#yazilar" class="row">
+          <span class="tag" data-i18n="l1Tag"></span>
+          <h4 data-i18n="l1Title"></h4>
+          <span class="meta" data-i18n="l1Date"></span>
+        </a>
+        <a href="#bulten" class="row">
+          <span class="tag" data-i18n="l2Tag"></span>
+          <h4 data-i18n="l2Title"></h4>
+          <span class="meta" data-i18n="l2Date"></span>
+        </a>
+        <a href="#podcast" class="row">
+          <span class="tag" data-i18n="l3Tag"></span>
+          <h4 data-i18n="l3Title"></h4>
+          <span class="meta" data-i18n="l3Date"></span>
+        </a>
+      </section>
+
+      <section class="about">
+        <div>
+          <h2 data-i18n="aboutTitle"></h2>
+          <p data-i18n="aboutText"></p>
         </div>
-        <div class="row-actions">
-          <button type="submit" class="btn" id="login-btn">Giriş yap</button>
-          <span class="status error" id="login-error"></span>
-        </div>
-      </form>
+        <a href="#hakkinda" class="btn" data-i18n="aboutBtn"></a>
+      </section>
     </section>
 
-    <section id="editor-view" class="hidden">
-      <div class="card">
-        <h2 id="form-title">Yeni yazı</h2>
-        <form id="article-form">
-          <input type="hidden" id="article-id">
-          <div class="field">
-            <label for="title">Başlık</label>
-            <input id="title" type="text" required>
-          </div>
-          <div class="field">
-            <label for="category">Kategori</label>
-            <select id="category" required>
-              <option value="yazilar">Yazılar</option>
-              <option value="bulten">Bülten</option>
-              <option value="veri">Veri Raporları</option>
-              <option value="harita">Harita / İnfografik</option>
-              <option value="podcast">Podcast</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="excerpt">Özet (ana sayfada ve listelerde görünür)</label>
-            <input id="excerpt" type="text">
-          </div>
-          <div class="field">
-            <label for="body">Yazı</label>
-            <textarea id="body"></textarea>
-          </div>
-          <label class="check">
-            <input type="checkbox" id="published"> Yayınla (işaretli değilse sadece sen görürsün)
-          </label>
-          <div class="row-actions">
-            <button type="submit" class="btn" id="save-btn">Kaydet</button>
-            <button type="button" class="btn ghost hidden" id="cancel-edit">Düzenlemeyi iptal et</button>
-            <span class="status" id="form-status"></span>
-          </div>
-        </form>
+    <section class="view" data-view="yazilar">
+      <div class="view-head">
+        <span class="label" data-i18n="navEssays"></span>
+        <h1 data-i18n="yT"></h1>
+        <p data-i18n="yD"></p>
       </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
 
-      <div class="card">
-        <h2>Yazılar</h2>
-        <div class="list" id="article-list"></div>
+    <section class="view" data-view="bulten">
+      <div class="view-head">
+        <span class="label" data-i18n="navBulletin"></span>
+        <h1 data-i18n="bT"></h1>
+        <p data-i18n="bD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
+
+    <section class="view" data-view="veri">
+      <div class="view-head">
+        <span class="label" data-i18n="navData"></span>
+        <h1 data-i18n="vT"></h1>
+        <p data-i18n="vD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
+
+    <section class="view" data-view="harita">
+      <div class="view-head">
+        <span class="label" data-i18n="navMaps"></span>
+        <h1 data-i18n="hT"></h1>
+        <p data-i18n="hD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
+
+    <section class="view" data-view="podcast">
+      <div class="view-head">
+        <span class="label" data-i18n="navPodcast"></span>
+        <h1 data-i18n="pT"></h1>
+        <p data-i18n="pD"></p>
+      </div>
+      <div class="empty" data-i18n="emptyText"></div>
+    </section>
+
+    <section class="view" data-view="hakkinda">
+      <div class="view-head">
+        <span class="label" data-i18n="navAbout"></span>
+        <h1 data-i18n="aboutTitle"></h1>
+        <p data-i18n="aboutText"></p>
       </div>
     </section>
-  </div>
+  </main>
+
+  <footer>
+    <div class="logo">karga<span class="num">24</span></div>
+  </footer>
+
+  <script>
+    const dict = {
+      tr: {
+        cAnkara: "Ankara",
+        cWashington: "Washington DC",
+        cMoscow: "Moskova",
+        cBeijing: "Pekin",
+        cTelAviv: "Tel Aviv",
+        cTehran: "Tahran",
+        navEssays: "Yazılar",
+        navBulletin: "Bülten",
+        navData: "Veri",
+        navMaps: "Harita",
+        navPodcast: "Podcast",
+        navAbout: "Hakkında",
+        themeLight: "Açık moda geç",
+        themeDark: "Koyu moda geç",
+        featImg: "Öne çıkan yazı",
+        featLabel: "Makale",
+        featTitle: "Taslak: Büyük güçlerin sessiz rekabeti",
+        featMeta: "Berkan Yeşilesma · örnek içerik",
+        s1Label: "Bülten",
+        s1Title: "Taslak: Bu hafta izlenen üç sinyal",
+        s1Meta: "Örnek kısa not",
+        s2Label: "Veri",
+        s2Title: "Taslak: Savunma harcamalarının karşılaştırması",
+        s2Meta: "Örnek veri raporu",
+        catsTitle: "Bölümler",
+        cat1: "Yazılar",
+        cat2: "Bülten",
+        cat3: "Veri Raporları",
+        cat4: "Harita / İnfografik",
+        cat5: "Podcast",
+        latestTitle: "Son içerikler",
+        seeAll: "Tümünü gör",
+        l1Tag: "Makale",
+        l1Title: "Taslak: Anlaşma ağları ve sessiz diplomasi",
+        l1Date: "Örnek",
+        l2Tag: "Bülten",
+        l2Title: "Taslak: Bu hafta izlenen üç sinyal",
+        l2Date: "Örnek",
+        l3Tag: "Podcast",
+        l3Title: "Taslak: İlk bölüm",
+        l3Date: "Örnek",
+        aboutTitle: "karga24 nedir?",
+        aboutText: "Resmi açıklamaların arkasına bakan bağımsız bir dış politika yayını. Raporlar, makaleler ve veriyle konuşan analizler.",
+        aboutBtn: "Hakkında →",
+        yT: "Yazılar",
+        yD: "Makaleler ve uzun analizler burada yayınlanacak.",
+        bT: "Bülten",
+        bD: "Haftalık kısa notlar ve öne çıkan sinyaller.",
+        vT: "Veri Raporları",
+        vD: "Grafikler, karşılaştırmalar ve kaynaklı raporlar.",
+        hT: "Harita / İnfografik",
+        hD: "Anlaşma ağları, bölgesel haritalar ve görsel analizler.",
+        pT: "Podcast",
+        pD: "Sesli bölümler ve konuşmalar.",
+        emptyText: "Bu bölümde içerik yakında. İlk yazı hazır olunca burada görünecek."
+      },
+      en: {
+        cAnkara: "Ankara",
+        cWashington: "Washington DC",
+        cMoscow: "Moscow",
+        cBeijing: "Beijing",
+        cTelAviv: "Tel Aviv",
+        cTehran: "Tehran",
+        navEssays: "Essays",
+        navBulletin: "Bulletin",
+        navData: "Data",
+        navMaps: "Maps",
+        navPodcast: "Podcast",
+        navAbout: "About",
+        themeLight: "Switch to light mode",
+        themeDark: "Switch to dark mode",
+        featImg: "Featured essay",
+        featLabel: "Essay",
+        featTitle: "Draft: The quiet rivalry of great powers",
+        featMeta: "Berkan Yeşilesma · sample content",
+        s1Label: "Bulletin",
+        s1Title: "Draft: Three signals this week",
+        s1Meta: "Sample short note",
+        s2Label: "Data",
+        s2Title: "Draft: Comparing defense spending",
+        s2Meta: "Sample data report",
+        catsTitle: "Sections",
+        cat1: "Essays",
+        cat2: "Bulletin",
+        cat3: "Data Reports",
+        cat4: "Maps / Infographics",
+        cat5: "Podcast",
+        latestTitle: "Latest",
+        seeAll: "See all",
+        l1Tag: "Essay",
+        l1Title: "Draft: Agreement networks and quiet diplomacy",
+        l1Date: "Sample",
+        l2Tag: "Bulletin",
+        l2Title: "Draft: Three signals this week",
+        l2Date: "Sample",
+        l3Tag: "Podcast",
+        l3Title: "Draft: First episode",
+        l3Date: "Sample",
+        aboutTitle: "What is karga24?",
+        aboutText: "An independent foreign policy outlet that looks behind official statements. Reports, essays and analysis that speak through data.",
+        aboutBtn: "About →",
+        yT: "Essays",
+        yD: "Essays and long-form analysis will be published here.",
+        bT: "Bulletin",
+        bD: "Weekly short notes and key signals.",
+        vT: "Data Reports",
+        vD: "Charts, comparisons and sourced reports.",
+        hT: "Maps / Infographics",
+        hD: "Agreement networks, regional maps and visual analysis.",
+        pT: "Podcast",
+        pD: "Audio episodes and conversations.",
+        emptyText: "Content for this section is coming soon. It will appear here once the first piece is ready."
+      }
+    };
+
+    const cities = [
+      { key: "cAnkara", tz: "Europe/Istanbul" },
+      { key: "cWashington", tz: "America/New_York" },
+      { key: "cMoscow", tz: "Europe/Moscow" },
+      { key: "cBeijing", tz: "Asia/Shanghai" },
+      { key: "cTelAviv", tz: "Asia/Jerusalem" },
+      { key: "cTehran", tz: "Asia/Tehran" }
+    ];
+
+    let currentLang = "tr";
+
+    function renderClocks() {
+      const locale = currentLang === "tr" ? "tr-TR" : "en-GB";
+      const el = document.getElementById("clocks");
+      el.replaceChildren(...cities.map((c) => {
+        const time = new Intl.DateTimeFormat(locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: c.tz
+        }).format(new Date());
+        const span = document.createElement("span");
+        span.className = "clock";
+        span.textContent = dict[currentLang][c.key] + " ";
+        const b = document.createElement("b");
+        b.textContent = time;
+        span.appendChild(b);
+        return span;
+      }));
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = dict[lang][el.dataset.i18n];
+      });
+      document.querySelectorAll("#lang button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+      document.getElementById("lang").dataset.active = lang;
+      renderThemeIcon();
+      renderClocks();
+      localStorage.setItem("karga24-lang", lang);
+    }
+
+    function renderThemeIcon() {
+      const dark = document.body.classList.contains("dark");
+      const btn = document.getElementById("theme");
+      btn.textContent = dark ? "🌙" : "☀️";
+      btn.setAttribute("aria-label", dark ? dict[currentLang].themeLight : dict[currentLang].themeDark);
+    }
+
+    function setTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      localStorage.setItem("karga24-theme", dark ? "dark" : "light");
+      renderThemeIcon();
+    }
+
+    function showView() {
+      const name = location.hash.replace("#", "") || "home";
+      const known = document.querySelector(`[data-view="${name}"]`);
+      const view = known ? name : "home";
+      document.querySelectorAll(".view").forEach((v) => {
+        v.classList.toggle("active", v.dataset.view === view);
+      });
+      document.querySelectorAll("nav.menu a").forEach((a) => {
+        a.classList.toggle("active", a.dataset.nav === view);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll("#lang button").forEach((btn) => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+
+    document.getElementById("theme").addEventListener("click", () => {
+      setTheme(!document.body.classList.contains("dark"));
+    });
+
+    window.addEventListener("hashchange", showView);
+
+    setLang(localStorage.getItem("karga24-lang") || "tr");
+    setTheme(localStorage.getItem("karga24-theme") === "dark");
+    showView();
+    setInterval(renderClocks, 30000);
+  </script>
 
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    const SUPABASE_URL = "https://rqoiwebhqpqbkkhmlehf.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo";
+    const sb = createClient("https://rqoiwebhqpqbkkhmlehf.supabase.co", "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo");
 
-    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const CATEGORY_LABELS = {
-      yazilar: "Yazılar",
-      bulten: "Bülten",
-      veri: "Veri Raporları",
-      harita: "Harita / İnfografik",
-      podcast: "Podcast"
+    const CAT = {
+      yazilar: { tr: "Makale", en: "Essay" },
+      bulten: { tr: "Bülten", en: "Bulletin" },
+      veri: { tr: "Veri", en: "Data" },
+      harita: { tr: "Harita", en: "Map" },
+      podcast: { tr: "Podcast", en: "Podcast" }
     };
 
-    const $ = (id) => document.getElementById(id);
+    const lang = () => (document.documentElement.lang === "en" ? "en" : "tr");
+    const fmtDate = (s) => new Date(s).toLocaleDateString(lang() === "en" ? "en-GB" : "tr-TR");
 
-    function showLogin() {
-      $("login-view").classList.remove("hidden");
-      $("editor-view").classList.add("hidden");
-      $("session-bar").classList.add("hidden");
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
     }
 
-    function showEditor() {
-      $("login-view").classList.add("hidden");
-      $("editor-view").classList.remove("hidden");
-      $("session-bar").classList.remove("hidden");
-      loadArticles();
+    function rowEl(a) {
+      const row = el("a", "row");
+      row.href = "#" + a.category;
+      row.append(el("span", "tag", CAT[a.category][lang()]), el("h4", null, a.title), el("span", "meta", fmtDate(a.created_at)));
+      return row;
     }
 
-    function resetForm() {
-      $("article-form").reset();
-      $("article-id").value = "";
-      $("form-title").textContent = "Yeni yazı";
-      $("cancel-edit").classList.add("hidden");
-      $("form-status").textContent = "";
-      $("form-status").classList.remove("error");
+    function fillCard(card, a, h) {
+      card.href = "#" + a.category;
+      card.querySelector(".card-body").replaceChildren(
+        el("span", "label", CAT[a.category][lang()]),
+        el(h, null, a.title),
+        el("p", "meta", fmtDate(a.created_at))
+      );
     }
 
-    function setStatus(text, isError = false) {
-      const el = $("form-status");
-      el.textContent = text;
-      el.classList.toggle("error", isError);
-    }
-
-    async function loadArticles() {
+    async function loadPublished() {
       const { data, error } = await sb
         .from("articles")
         .select("*")
+        .eq("published", true)
         .order("created_at", { ascending: false });
+      if (error || !data || !data.length) return;
 
-      const list = $("article-list");
-      list.replaceChildren();
+      const hero = document.querySelector(".hero > a.card");
+      fillCard(hero, data[0], "h2");
 
-      if (error) {
-        setStatus("Yazılar yüklenemedi: " + error.message, true);
-        return;
-      }
+      document.querySelectorAll(".side > a.card").forEach((card, i) => {
+        if (data[i + 1]) fillCard(card, data[i + 1], "h3");
+      });
 
-      if (!data.length) {
-        const p = document.createElement("p");
-        p.className = "status";
-        p.textContent = "Henüz yazı yok.";
-        list.append(p);
-        return;
-      }
+      const latest = document.querySelector('[data-view="home"] .list');
+      latest.replaceChildren(...data.slice(0, 3).map(rowEl));
 
-      data.forEach((a) => {
-        const row = document.createElement("div");
-        row.className = "item";
-
-        const info = document.createElement("div");
-        const title = document.createElement("h3");
-        title.textContent = a.title;
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        const pill = document.createElement("span");
-        pill.className = "pill" + (a.published ? " on" : "");
-        pill.textContent = a.published ? "yayında" : "taslak";
-        meta.append(pill, document.createTextNode(CATEGORY_LABELS[a.category] + " · " + new Date(a.created_at).toLocaleDateString("tr-TR")));
-        info.append(title, meta);
-
-        const actions = document.createElement("div");
-        actions.className = "row-actions";
-
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "btn ghost";
-        editBtn.textContent = "Düzenle";
-        editBtn.addEventListener("click", () => fillForm(a));
-
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "btn ghost";
-        toggleBtn.textContent = a.published ? "Yayından kaldır" : "Yayınla";
-        toggleBtn.addEventListener("click", () => togglePublish(a));
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn danger";
-        delBtn.textContent = "Sil";
-        delBtn.addEventListener("click", () => removeArticle(a));
-
-        actions.append(editBtn, toggleBtn, delBtn);
-        row.append(info, actions);
-        list.append(row);
+      Object.keys(CAT).forEach((cat) => {
+        const items = data.filter((a) => a.category === cat);
+        if (!items.length) return;
+        const view = document.querySelector(`[data-view="${cat}"]`);
+        const list = el("div", "list");
+        list.append(...items.map(rowEl));
+        view.querySelector(".empty").replaceWith(list);
       });
     }
 
-    function fillForm(a) {
-      $("article-id").value = a.id;
-      $("title").value = a.title;
-      $("category").value = a.category;
-      $("excerpt").value = a.excerpt || "";
-      $("body").value = a.body || "";
-      $("published").checked = a.published;
-      $("form-title").textContent = "Yazıyı düzenle";
-      $("cancel-edit").classList.remove("hidden");
-      setStatus("");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    async function togglePublish(a) {
-      const { error } = await sb
-        .from("articles")
-        .update({ published: !a.published })
-        .eq("id", a.id);
-      if (error) return setStatus("Hata: " + error.message, true);
-      loadArticles();
-    }
-
-    async function removeArticle(a) {
-      if (!confirm(`"${a.title}" silinsin mi?`)) return;
-      const { error } = await sb.from("articles").delete().eq("id", a.id);
-      if (error) return setStatus("Silinemedi: " + error.message, true);
-      resetForm();
-      loadArticles();
-    }
-
-    $("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      $("login-btn").disabled = true;
-      $("login-error").textContent = "";
-      const { error } = await sb.auth.signInWithPassword({
-        email: $("email").value.trim(),
-        password: $("password").value
-      });
-      $("login-btn").disabled = false;
-      if (error) $("login-error").textContent = "Giriş başarısız: " + error.message;
-    });
-
-    $("logout").addEventListener("click", () => sb.auth.signOut());
-
-    $("cancel-edit").addEventListener("click", resetForm);
-
-    $("article-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      $("save-btn").disabled = true;
-      const id = $("article-id").value;
-      const payload = {
-        title: $("title").value.trim(),
-        category: $("category").value,
-        excerpt: $("excerpt").value.trim(),
-        body: $("body").value,
-        published: $("published").checked
-      };
-
-      const result = id
-        ? await sb.from("articles").update(payload).eq("id", id)
-        : await sb.from("articles").insert(payload);
-
-      $("save-btn").disabled = false;
-      if (result.error) return setStatus("Kaydedilemedi: " + result.error.message, true);
-
-      setStatus("Kaydedildi.");
-      resetForm();
-      setStatus("Kaydedildi.");
-      loadArticles();
-    });
-
-    sb.auth.onAuthStateChange((_event, session) => {
-      if (session) showEditor();
-      else showLogin();
-    });
-
-    const { data } = await sb.auth.getSession();
-    if (data.session) showEditor();
-    else showLogin();
+    loadPublished();
   </script>
 </body>
 </html>
