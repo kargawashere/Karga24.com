@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>karga24</title>
+  <link rel="icon" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -47,6 +48,8 @@
     }
     .logo { font-weight: 800; font-size: 22px; letter-spacing: -0.03em; }
     .logo .num { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 2px 7px; margin-left: 4px; font-size: 18px; }
+    .logo-img { height: 42px; width: auto; margin-right: 10px; mix-blend-mode: multiply; }
+    body.dark .logo-img { filter: invert(1); mix-blend-mode: screen; }
     .back {
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -97,7 +100,7 @@
 <body>
   <header>
     <div class="top-in">
-      <a href="index.html" class="logo">karga<span class="num">24</span></a>
+      <a href="index.html" class="logo"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></a>
       <a href="index.html" class="back">← Ana sayfa</a>
     </div>
   </header>
