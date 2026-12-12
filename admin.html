@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>karga24 · panel</title>
+  <link rel="icon" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -34,6 +35,7 @@
     }
     .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.03em; }
     .logo .num { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 1px 6px; margin-left: 3px; }
+    .logo-img { height: 38px; width: auto; margin-right: 8px; mix-blend-mode: multiply; }
     .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
     .btn {
       background: var(--ink);
@@ -90,7 +92,7 @@
 <body>
   <div class="wrap">
     <div class="head">
-      <div class="logo">karga<span class="num">24</span></div>
+      <div class="logo"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></div>
       <div id="session-bar" class="hidden">
         <button type="button" class="btn ghost" id="logout">Çıkış</button>
       </div>
