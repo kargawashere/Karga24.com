@@ -717,13 +717,13 @@
 
     function rowEl(a) {
       const row = el("a", "row");
-      row.href = "#" + a.category;
+      row.href = "article.html?id=" + a.id;
       row.append(el("span", "tag", CAT[a.category][lang()]), el("h4", null, a.title), el("span", "meta", fmtDate(a.created_at)));
       return row;
     }
 
     function fillCard(card, a, h) {
-      card.href = "#" + a.category;
+      card.href = "article.html?id=" + a.id;
       card.querySelector(".card-body").replaceChildren(
         el("span", "label", CAT[a.category][lang()]),
         el(h, null, a.title),
