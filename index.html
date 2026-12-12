@@ -504,4 +504,192 @@
         navAbout: "Hakkında",
         themeLight: "Açık moda geç",
         themeDark: "Koyu moda geç",
-        featImg: "Öne çıkan y
+        featImg: "Öne çıkan yazı",
+        featLabel: "Makale",
+        featTitle: "Taslak: Büyük güçlerin sessiz rekabeti",
+        featMeta: "Berkan Yeşilesma · örnek içerik",
+        s1Label: "Bülten",
+        s1Title: "Taslak: Bu hafta izlenen üç sinyal",
+        s1Meta: "Örnek kısa not",
+        s2Label: "Veri",
+        s2Title: "Taslak: Savunma harcamalarının karşılaştırması",
+        s2Meta: "Örnek veri raporu",
+        catsTitle: "Bölümler",
+        cat1: "Yazılar",
+        cat2: "Bülten",
+        cat3: "Veri Raporları",
+        cat4: "Harita / İnfografik",
+        cat5: "Podcast",
+        latestTitle: "Son içerikler",
+        seeAll: "Tümünü gör",
+        l1Tag: "Makale",
+        l1Title: "Taslak: Anlaşma ağları ve sessiz diplomasi",
+        l1Date: "Örnek",
+        l2Tag: "Bülten",
+        l2Title: "Taslak: Bu hafta izlenen üç sinyal",
+        l2Date: "Örnek",
+        l3Tag: "Podcast",
+        l3Title: "Taslak: İlk bölüm",
+        l3Date: "Örnek",
+        aboutTitle: "karga24 nedir?",
+        aboutText: "Resmi açıklamaların arkasına bakan bağımsız bir dış politika yayını. Raporlar, makaleler ve veriyle konuşan analizler.",
+        aboutBtn: "Hakkında →",
+        yT: "Yazılar",
+        yD: "Makaleler ve uzun analizler burada yayınlanacak.",
+        bT: "Bülten",
+        bD: "Haftalık kısa notlar ve öne çıkan sinyaller.",
+        vT: "Veri Raporları",
+        vD: "Grafikler, karşılaştırmalar ve kaynaklı raporlar.",
+        hT: "Harita / İnfografik",
+        hD: "Anlaşma ağları, bölgesel haritalar ve görsel analizler.",
+        pT: "Podcast",
+        pD: "Sesli bölümler ve konuşmalar.",
+        emptyText: "Bu bölümde içerik yakında. İlk yazı hazır olunca burada görünecek."
+      },
+      en: {
+        cAnkara: "Ankara",
+        cWashington: "Washington DC",
+        cMoscow: "Moscow",
+        cBeijing: "Beijing",
+        cTelAviv: "Tel Aviv",
+        cTehran: "Tehran",
+        navEssays: "Essays",
+        navBulletin: "Bulletin",
+        navData: "Data",
+        navMaps: "Maps",
+        navPodcast: "Podcast",
+        navAbout: "About",
+        themeLight: "Switch to light mode",
+        themeDark: "Switch to dark mode",
+        featImg: "Featured essay",
+        featLabel: "Essay",
+        featTitle: "Draft: The quiet rivalry of great powers",
+        featMeta: "Berkan Yeşilesma · sample content",
+        s1Label: "Bulletin",
+        s1Title: "Draft: Three signals this week",
+        s1Meta: "Sample short note",
+        s2Label: "Data",
+        s2Title: "Draft: Comparing defense spending",
+        s2Meta: "Sample data report",
+        catsTitle: "Sections",
+        cat1: "Essays",
+        cat2: "Bulletin",
+        cat3: "Data Reports",
+        cat4: "Maps / Infographics",
+        cat5: "Podcast",
+        latestTitle: "Latest",
+        seeAll: "See all",
+        l1Tag: "Essay",
+        l1Title: "Draft: Agreement networks and quiet diplomacy",
+        l1Date: "Sample",
+        l2Tag: "Bulletin",
+        l2Title: "Draft: Three signals this week",
+        l2Date: "Sample",
+        l3Tag: "Podcast",
+        l3Title: "Draft: First episode",
+        l3Date: "Sample",
+        aboutTitle: "What is karga24?",
+        aboutText: "An independent foreign policy outlet that looks behind official statements. Reports, essays and analysis that speak through data.",
+        aboutBtn: "About →",
+        yT: "Essays",
+        yD: "Essays and long-form analysis will be published here.",
+        bT: "Bulletin",
+        bD: "Weekly short notes and key signals.",
+        vT: "Data Reports",
+        vD: "Charts, comparisons and sourced reports.",
+        hT: "Maps / Infographics",
+        hD: "Agreement networks, regional maps and visual analysis.",
+        pT: "Podcast",
+        pD: "Audio episodes and conversations.",
+        emptyText: "Content for this section is coming soon. It will appear here once the first piece is ready."
+      }
+    };
+
+    const cities = [
+      { key: "cAnkara", tz: "Europe/Istanbul" },
+      { key: "cWashington", tz: "America/New_York" },
+      { key: "cMoscow", tz: "Europe/Moscow" },
+      { key: "cBeijing", tz: "Asia/Shanghai" },
+      { key: "cTelAviv", tz: "Asia/Jerusalem" },
+      { key: "cTehran", tz: "Asia/Tehran" }
+    ];
+
+    let currentLang = "tr";
+
+    function renderClocks() {
+      const locale = currentLang === "tr" ? "tr-TR" : "en-GB";
+      const el = document.getElementById("clocks");
+      el.replaceChildren(...cities.map((c) => {
+        const time = new Intl.DateTimeFormat(locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: c.tz
+        }).format(new Date());
+        const span = document.createElement("span");
+        span.className = "clock";
+        span.textContent = dict[currentLang][c.key] + " ";
+        const b = document.createElement("b");
+        b.textContent = time;
+        span.appendChild(b);
+        return span;
+      }));
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = dict[lang][el.dataset.i18n];
+      });
+      document.querySelectorAll("#lang button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+      document.getElementById("lang").dataset.active = lang;
+      renderThemeIcon();
+      renderClocks();
+      localStorage.setItem("karga24-lang", lang);
+    }
+
+    function renderThemeIcon() {
+      const dark = document.body.classList.contains("dark");
+      const btn = document.getElementById("theme");
+      btn.textContent = dark ? "🌙" : "☀️";
+      btn.setAttribute("aria-label", dark ? dict[currentLang].themeLight : dict[currentLang].themeDark);
+    }
+
+    function setTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      localStorage.setItem("karga24-theme", dark ? "dark" : "light");
+      renderThemeIcon();
+    }
+
+    function showView() {
+      const name = location.hash.replace("#", "") || "home";
+      const known = document.querySelector(`[data-view="${name}"]`);
+      const view = known ? name : "home";
+      document.querySelectorAll(".view").forEach((v) => {
+        v.classList.toggle("active", v.dataset.view === view);
+      });
+      document.querySelectorAll("nav.menu a").forEach((a) => {
+        a.classList.toggle("active", a.dataset.nav === view);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll("#lang button").forEach((btn) => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+
+    document.getElementById("theme").addEventListener("click", () => {
+      setTheme(!document.body.classList.contains("dark"));
+    });
+
+    window.addEventListener("hashchange", showView);
+
+    setLang(localStorage.getItem("karga24-lang") || "tr");
+    setTheme(localStorage.getItem("karga24-theme") === "dark");
+    showView();
+    setInterval(renderClocks, 30000);
+  </script>
+</body>
+</html>
