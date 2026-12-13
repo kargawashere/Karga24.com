@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <title>karga24</title>
+  <script>
+    (function () {
+      var l = window.location;
+      var path = l.pathname.slice(1).split("/").join("~and~");
+      var query = l.search ? "&" + l.search.slice(1).replace(/&/g, "~and~") : "";
+      l.replace(l.protocol + "//" + l.hostname + (l.port ? ":" + l.port : "") + "/?/" + path + query + l.hash);
+    })();
+  </script>
+</head>
+<body></body>
+</html>
