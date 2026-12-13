@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>karga24 · dış politika ve uluslararası ilişkiler</title>
   <link rel="icon" href="logo.png">
+  <script>
+    (function () {
+      var q = location.search;
+      if (q.indexOf("?/") === 0) {
+        var p = q.slice(2).split("&")[0].replace(/~and~/g, "/");
+        history.replaceState(null, "", "/" + p + location.hash);
+      }
+    })();
+  </script>
   <meta name="description" content="Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -313,6 +322,40 @@
     .row h4 { font-size: 17px; font-weight: 700; line-height: 1.35; }
     .row .meta { white-space: nowrap; }
 
+    .article-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 56px;
+      align-items: start;
+      padding: 32px 0 64px;
+    }
+    .article-main { max-width: 760px; min-width: 0; text-align: left; }
+    .article-main h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.03em; margin: 12px 0 14px; }
+    .article-main .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; }
+    .article-main .meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
+    .article-main .excerpt { margin-top: 20px; padding: 16px 18px; border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 12px 12px 0; color: var(--dim); font-size: 17px; }
+    .article-main .body { margin-top: 32px; font-size: 18px; line-height: 1.75; }
+    .article-main .body p { margin-bottom: 1.1em; }
+    .article-main .body h2 { font-size: 28px; line-height: 1.25; margin: 1.6em 0 0.5em; letter-spacing: -0.02em; }
+    .article-main .body h3 { font-size: 22px; line-height: 1.3; margin: 1.3em 0 0.4em; }
+    .article-main .body blockquote { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; color: var(--dim); font-style: italic; margin: 1.2em 0; }
+    .article-main .body ul, .article-main .body ol { padding-left: 1.4em; margin: 0.8em 0 1.2em; }
+    .article-main .body a { color: var(--accent); text-decoration: underline; }
+    .article-main .body figure { margin: 1.6em 0; }
+    .article-main .body figure img, .article-main .body figure video { width: 100%; border-radius: 14px; display: block; background: var(--soft); }
+    .article-main .body figcaption { font-size: 14px; color: var(--dim); text-align: center; margin-top: 8px; font-family: var(--mono); }
+    .article-main .cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 28px; display: block; background: var(--soft); }
+    .aside { position: sticky; top: 96px; padding-left: 32px; border-left: 1px solid var(--line); }
+    .aside-title { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+    .aside-item { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .aside-item:hover .aside-t { color: var(--accent); }
+    .aside-label { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .aside-t { font-weight: 700; font-size: 16px; line-height: 1.35; }
+    @media (max-width: 900px) {
+      .article-grid { grid-template-columns: 1fr; gap: 40px; }
+      .aside { position: static; border-left: none; padding-left: 0; }
+    }
+
     .view-head { padding: 28px 0 8px; }
     .view-head .label { margin-bottom: 10px; }
     .view-head h1 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 10px; }
@@ -386,14 +429,14 @@
 
   <header class="top">
     <div class="top-in">
-      <a href="#" class="logo" aria-label="karga24"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></a>
+      <a href="/" class="logo" aria-label="karga24"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></a>
       <nav class="menu">
-        <a href="#yazilar" data-nav="yazilar" data-i18n="navEssays"></a>
-        <a href="#bulten" data-nav="bulten" data-i18n="navBulletin"></a>
-        <a href="#veri" data-nav="veri" data-i18n="navData"></a>
-        <a href="#harita" data-nav="harita" data-i18n="navMaps"></a>
-        <a href="#podcast" data-nav="podcast" data-i18n="navPodcast"></a>
-        <a href="#hakkinda" data-nav="hakkinda" data-i18n="navAbout"></a>
+        <a href="/yazilar" data-nav="yazilar" data-i18n="navEssays"></a>
+        <a href="/bulten" data-nav="bulten" data-i18n="navBulletin"></a>
+        <a href="/veri" data-nav="veri" data-i18n="navData"></a>
+        <a href="/harita" data-nav="harita" data-i18n="navMaps"></a>
+        <a href="/podcast" data-nav="podcast" data-i18n="navPodcast"></a>
+        <a href="/hakkinda" data-nav="hakkinda" data-i18n="navAbout"></a>
       </nav>
       <div class="tools">
         <button type="button" class="theme-btn" id="theme" aria-label="Tema"></button>
@@ -408,7 +451,7 @@
   <main>
     <section class="view" data-view="home">
       <section class="hero">
-        <a href="#yazilar" class="card">
+        <a href="/yazilar" class="card">
           <div class="art-img"><span data-i18n="featImg"></span></div>
           <div class="card-body">
             <span class="label" data-i18n="featLabel"></span>
@@ -417,7 +460,7 @@
           </div>
         </a>
         <div class="side">
-          <a href="#bulten" class="card">
+          <a href="/bulten" class="card">
             <div class="thumb"></div>
             <div class="card-body">
               <span class="label" data-i18n="s1Label"></span>
@@ -425,7 +468,7 @@
               <p class="meta" data-i18n="s1Meta"></p>
             </div>
           </a>
-          <a href="#veri" class="card">
+          <a href="/veri" class="card">
             <div class="thumb b"></div>
             <div class="card-body">
               <span class="label" data-i18n="s2Label"></span>
@@ -440,29 +483,29 @@
         <h2 data-i18n="catsTitle"></h2>
       </div>
       <section class="cats">
-        <a href="#yazilar" class="cat"><span class="num">01</span><strong data-i18n="cat1"></strong><span class="arrow">→</span></a>
-        <a href="#bulten" class="cat"><span class="num">02</span><strong data-i18n="cat2"></strong><span class="arrow">→</span></a>
-        <a href="#veri" class="cat"><span class="num">03</span><strong data-i18n="cat3"></strong><span class="arrow">→</span></a>
-        <a href="#harita" class="cat"><span class="num">04</span><strong data-i18n="cat4"></strong><span class="arrow">→</span></a>
-        <a href="#podcast" class="cat"><span class="num">05</span><strong data-i18n="cat5"></strong><span class="arrow">→</span></a>
+        <a href="/yazilar" class="cat"><span class="num">01</span><strong data-i18n="cat1"></strong><span class="arrow">→</span></a>
+        <a href="/bulten" class="cat"><span class="num">02</span><strong data-i18n="cat2"></strong><span class="arrow">→</span></a>
+        <a href="/veri" class="cat"><span class="num">03</span><strong data-i18n="cat3"></strong><span class="arrow">→</span></a>
+        <a href="/harita" class="cat"><span class="num">04</span><strong data-i18n="cat4"></strong><span class="arrow">→</span></a>
+        <a href="/podcast" class="cat"><span class="num">05</span><strong data-i18n="cat5"></strong><span class="arrow">→</span></a>
       </section>
 
       <div class="section-title">
         <h2 data-i18n="latestTitle"></h2>
-        <a href="#yazilar" data-i18n="seeAll"></a>
+        <a href="/yazilar" data-i18n="seeAll"></a>
       </div>
       <section class="list">
-        <a href="#yazilar" class="row">
+        <a href="/yazilar" class="row">
           <span class="tag" data-i18n="l1Tag"></span>
           <h4 data-i18n="l1Title"></h4>
           <span class="meta" data-i18n="l1Date"></span>
         </a>
-        <a href="#bulten" class="row">
+        <a href="/bulten" class="row">
           <span class="tag" data-i18n="l2Tag"></span>
           <h4 data-i18n="l2Title"></h4>
           <span class="meta" data-i18n="l2Date"></span>
         </a>
-        <a href="#podcast" class="row">
+        <a href="/podcast" class="row">
           <span class="tag" data-i18n="l3Tag"></span>
           <h4 data-i18n="l3Title"></h4>
           <span class="meta" data-i18n="l3Date"></span>
@@ -474,8 +517,15 @@
           <h2 data-i18n="aboutTitle"></h2>
           <p data-i18n="aboutText"></p>
         </div>
-        <a href="#hakkinda" class="btn" data-i18n="aboutBtn"></a>
+        <a href="/hakkinda" class="btn" data-i18n="aboutBtn"></a>
       </section>
+    </section>
+
+    <section class="view" data-view="yazi">
+      <div class="article-grid">
+        <article id="article" class="article-main status">Yükleniyor…</article>
+        <aside class="aside" id="aside"></aside>
+      </div>
     </section>
 
     <section class="view" data-view="yazilar">
@@ -715,9 +765,17 @@
     }
 
     function showView() {
-      const name = location.hash.replace("#", "") || "home";
-      const known = document.querySelector(`[data-view="${name}"]`);
-      const view = known ? name : "home";
+      const parts = location.pathname.split("/").filter(Boolean);
+      let view = parts[0] || "home";
+      if (view === "yazi" && parts[1]) {
+        view = "yazi";
+        window.dispatchEvent(new CustomEvent("routechange", { detail: parts[1] }));
+      } else if (!document.querySelector(`[data-view="${view}"]`)) {
+        view = "home";
+      }
+      if (view === "home" && parts[0] !== undefined && parts[0] !== "") {
+        history.replaceState(null, "", "/");
+      }
       document.querySelectorAll(".view").forEach((v) => {
         v.classList.toggle("active", v.dataset.view === view);
       });
@@ -735,7 +793,17 @@
       setTheme(!document.body.classList.contains("dark"));
     });
 
-    window.addEventListener("hashchange", showView);
+    window.addEventListener("popstate", showView);
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href^='/']");
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const path = link.getAttribute("href");
+      if (path.startsWith("/admin")) return;
+      e.preventDefault();
+      history.pushState(null, "", path);
+      showView();
+    });
 
     setLang(localStorage.getItem("karga24-lang") || "tr");
     setTheme(localStorage.getItem("karga24-theme") === "dark");
@@ -768,13 +836,13 @@
 
     function rowEl(a) {
       const row = el("a", "row");
-      row.href = "article.html?id=" + a.id;
+      row.href = "/yazi/" + a.id;
       row.append(el("span", "tag", CAT[a.category][lang()]), el("h4", null, a.title), el("span", "meta", fmtDate(a.created_at)));
       return row;
     }
 
     function fillCard(card, a, h) {
-      card.href = "article.html?id=" + a.id;
+      card.href = "/yazi/" + a.id;
       const media = card.querySelector(".art-img, .thumb");
       if (media && a.cover_url) {
         media.style.backgroundImage = `url("${a.cover_url}")`;
@@ -847,6 +915,80 @@
 
     loadTicker();
     setInterval(loadTicker, 60000);
+
+    function sanitize(html) {
+      const t = document.createElement("template");
+      t.innerHTML = html;
+      t.content.querySelectorAll("script, style, iframe, object, embed, link, meta").forEach((n) => n.remove());
+      t.content.querySelectorAll("*").forEach((node) => {
+        [...node.attributes].forEach((a) => {
+          if (a.name.startsWith("on") || /^\s*javascript:/i.test(a.value)) node.removeAttribute(a.name);
+        });
+      });
+      return t.content;
+    }
+
+    async function loadAside(currentId) {
+      const { data } = await sb
+        .from("articles")
+        .select("id, title, category")
+        .eq("published", true)
+        .neq("id", currentId)
+        .order("created_at", { ascending: false })
+        .limit(6);
+      if (!data || !data.length) return;
+      const aside = document.getElementById("aside");
+      aside.replaceChildren(el("div", "aside-title", lang() === "en" ? "Latest" : "Son yazılar"));
+      data.forEach((a) => {
+        const link = el("a", "aside-item");
+        link.href = "/yazi/" + a.id;
+        link.append(el("span", "aside-label", CAT[a.category] ? CAT[a.category][lang()] : a.category), el("span", "aside-t", a.title));
+        aside.append(link);
+      });
+    }
+
+    async function loadArticle(id) {
+      const root = document.getElementById("article");
+      root.className = "article-main status";
+      root.textContent = "Yükleniyor…";
+      const { data, error } = await sb
+        .from("articles")
+        .select("*")
+        .eq("id", id)
+        .eq("published", true)
+        .maybeSingle();
+      if (error || !data) {
+        root.textContent = "Yazı bulunamadı.";
+        return;
+      }
+      root.className = "article-main";
+      document.title = data.title + " · karga24";
+      root.replaceChildren(
+        el("span", "label", CAT[data.category] ? CAT[data.category][lang()] : data.category),
+        el("h1", null, data.title),
+        el("div", "meta", fmtDate(data.created_at))
+      );
+      if (data.cover_url) {
+        const cover = el("img", "cover");
+        cover.src = data.cover_url;
+        cover.alt = "";
+        root.append(cover);
+      }
+      if (data.excerpt) root.append(el("div", "excerpt", data.excerpt));
+      const body = el("div", "body");
+      const raw = data.body || "";
+      if (/<[a-z][\s\S]*>/i.test(raw)) {
+        body.append(sanitize(raw));
+      } else {
+        raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).forEach((p) => body.append(el("p", null, p)));
+      }
+      root.append(body);
+      loadAside(data.id);
+    }
+
+    window.addEventListener("routechange", (e) => loadArticle(e.detail));
+    const firstRoute = location.pathname.split("/").filter(Boolean);
+    if (firstRoute[0] === "yazi" && firstRoute[1]) loadArticle(firstRoute[1]);
   </script>
 </body>
 </html>
