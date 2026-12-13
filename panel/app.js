@@ -1,0 +1,723 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://rqoiwebhqpqbkkhmlehf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo";
+const AUTHOR = "Berkan Yeşilesma";
+const MAX_FILE = 50 * 1024 * 1024;
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const CATEGORY_LABELS = {
+  yazilar: "Yazılar",
+  bulten: "Bülten",
+  veri: "Veri Raporları",
+  harita: "Harita",
+  podcast: "Podcast"
+};
+
+const STATUS_LABELS = { draft: "taslak", review: "incelemede", published: "yayında", scheduled: "zamanlı" };
+
+const $ = (id) => document.getElementById(id);
+const editor = $("editor");
+
+let articles = [];
+let currentId = null;
+let coverUrl = null;
+let filter = "all";
+let savedRange = null;
+let dirty = false;
+let pickerCallback = null;
+
+/* ---------- Yardımcılar ---------- */
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function setStatus(text, isError = false, node = $("status")) {
+  node.textContent = text;
+  node.classList.toggle("error", isError);
+  if (!isError && text) setTimeout(() => { if (node.textContent === text) node.textContent = ""; }, 2500);
+}
+
+function toLocalInput(iso) {
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function statusOf(a) {
+  return a.status || (a.published ? "published" : "draft");
+}
+
+function sanitize(html) {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  t.content.querySelectorAll("script, style, iframe, object, embed, link, meta").forEach((n) => n.remove());
+  t.content.querySelectorAll("*").forEach((node) => {
+    [...node.attributes].forEach((a) => {
+      if (a.name.startsWith("on") || /^\s*javascript:/i.test(a.value)) node.removeAttribute(a.name);
+    });
+  });
+  return t.content;
+}
+
+/* ---------- Giriş ---------- */
+
+function showLogin() {
+  $("login-view").classList.remove("hidden");
+  $("app").classList.add("hidden");
+}
+
+async function showApp(session) {
+  $("login-view").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("who").textContent = session.user.email;
+  await loadArticles();
+  if (currentId === null) newArticle();
+}
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-btn").disabled = true;
+  $("login-error").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+  $("login-btn").disabled = false;
+  if (error) $("login-error").textContent = "Giriş başarısız: " + error.message;
+});
+
+$("logout").addEventListener("click", () => sb.auth.signOut());
+
+/* ---------- Sekmeler ---------- */
+
+function showTab(name) {
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  ["dashboard", "articles", "media", "news"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
+  if (name === "dashboard") renderDashboard();
+  if (name === "media") loadMedia();
+  if (name === "news") loadNews();
+}
+
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+/* ---------- Pano ---------- */
+
+function renderDashboard() {
+  const count = (s) => articles.filter((a) => statusOf(a) === s).length;
+  $("stat-total").textContent = articles.length;
+  $("stat-published").textContent = count("published");
+  $("stat-drafts").textContent = count("draft") + count("review");
+  $("stat-scheduled").textContent = count("scheduled");
+
+  const box = $("recent-list");
+  box.replaceChildren();
+  [...articles]
+    .sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at))
+    .slice(0, 8)
+    .forEach((a) => {
+      const row = el("div", "recent-item");
+      const info = el("div");
+      info.append(el("h3", null, a.title || "(başlıksız)"), el("span", "mono", STATUS_LABELS[statusOf(a)] + " · " + (CATEGORY_LABELS[a.category] || "")));
+      row.append(info, el("span", "mono", new Date(a.updated_at || a.created_at).toLocaleDateString("tr-TR")));
+      row.addEventListener("click", () => {
+        showTab("articles");
+        openArticle(a);
+      });
+      box.append(row);
+    });
+}
+
+/* ---------- Yazı listesi ---------- */
+
+function buildFilters() {
+  const box = $("filters");
+  box.replaceChildren();
+  [["all", "Tümü"], ...Object.entries(CATEGORY_LABELS)].forEach(([key, label]) => {
+    const b = el("button", "chip" + (filter === key ? " active" : ""), label);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      filter = key;
+      buildFilters();
+      renderList();
+    });
+    box.append(b);
+  });
+}
+
+async function loadArticles() {
+  const { data, error } = await sb.from("articles").select("*").order("created_at", { ascending: false });
+  if (error) return setStatus("Yazılar yüklenemedi: " + error.message, true);
+  articles = data;
+  buildFilters();
+  renderList();
+  renderDashboard();
+}
+
+function renderList() {
+  const list = $("article-list");
+  const items = articles.filter((a) => filter === "all" || a.category === filter);
+  list.replaceChildren();
+  if (!items.length) {
+    list.append(el("p", "mono", "Bu kategoride yazı yok."));
+    return;
+  }
+  items.forEach((a) => {
+    const st = statusOf(a);
+    const btn = el("button", "art" + (a.id === currentId ? " active" : ""));
+    btn.type = "button";
+    const pillClass = st === "published" ? " on" : st === "review" ? " review" : st === "scheduled" ? " sched" : "";
+    const row = el("div", "row");
+    row.append(el("span", "pill" + pillClass, STATUS_LABELS[st]), el("span", "mono", (CATEGORY_LABELS[a.category] || "") + " · " + new Date(a.created_at).toLocaleDateString("tr-TR")));
+    if (a.featured) row.append(el("span", "pill on", "öne çıkan"));
+    btn.append(el("h4", null, a.title || "(başlıksız)"), row);
+    btn.addEventListener("click", () => openArticle(a));
+    list.append(btn);
+  });
+}
+
+/* ---------- Form ---------- */
+
+function setCover(url) {
+  coverUrl = url || null;
+  const box = $("cover-preview");
+  box.replaceChildren();
+  if (coverUrl) {
+    const img = el("img");
+    img.src = coverUrl;
+    img.alt = "";
+    box.append(img);
+  } else {
+    box.append(el("span", null, "kapak yok"));
+  }
+  $("cover-remove").classList.toggle("hidden", !coverUrl);
+}
+
+function refreshDerived() {
+  const text = editor.innerText.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  $("wordcount").textContent = `${words} kelime · ~${Math.max(1, Math.round(words / 200))} dk okuma`;
+  $("excerpt-count").textContent = `${$("excerpt").value.length}/300`;
+  $("meta-count").textContent = `${$("meta-desc").value.length}/160`;
+  $("schedule-wrap").classList.toggle("hidden", $("status-select").value !== "scheduled");
+}
+
+function setDirty(value) {
+  dirty = value;
+  if (!value) $("draft-info").textContent = "";
+}
+
+function fillForm(x) {
+  $("title").value = x.title || "";
+  $("excerpt").value = x.excerpt || "";
+  $("category").value = x.category || "yazilar";
+  $("status-select").value = x.status || (x.published ? "published" : "draft");
+  $("scheduled-at").value = x.scheduled_at ? toLocalInput(x.scheduled_at) : "";
+  $("author").value = x.author || AUTHOR;
+  $("featured").checked = !!x.featured;
+  $("tags").value = (x.tags || []).join(", ");
+  $("meta-desc").value = x.meta_description || "";
+  editor.innerHTML = x.body || "";
+  setCover(x.cover_url);
+  refreshDerived();
+}
+
+function buildPayload() {
+  const status = $("status-select").value;
+  const scheduledLocal = $("scheduled-at").value;
+  return {
+    title: $("title").value.trim(),
+    excerpt: $("excerpt").value.trim(),
+    category: $("category").value,
+    status,
+    published: status === "published",
+    scheduled_at: status === "scheduled" && scheduledLocal ? new Date(scheduledLocal).toISOString() : null,
+    featured: $("featured").checked,
+    author: $("author").value.trim() || AUTHOR,
+    tags: $("tags").value.split(",").map((t) => t.trim()).filter(Boolean),
+    meta_description: $("meta-desc").value.trim(),
+    body: editor.innerHTML,
+    cover_url: coverUrl,
+    updated_at: new Date().toISOString()
+  };
+}
+
+function openArticle(a) {
+  currentId = a.id;
+  fillForm(a);
+  $("delete-btn").classList.remove("hidden");
+  const link = $("view-link");
+  link.classList.toggle("hidden", statusOf(a) !== "published");
+  link.href = "/yazi/" + a.id;
+  setDirty(false);
+  restoreDraftIfNewer(a);
+  renderList();
+  loadVersions(a.id);
+}
+
+function newArticle() {
+  currentId = null;
+  fillForm({ author: AUTHOR, status: "draft" });
+  $("delete-btn").classList.add("hidden");
+  $("view-link").classList.add("hidden");
+  setDirty(false);
+  $("history-list").replaceChildren();
+  renderList();
+  $("title").focus();
+}
+
+$("new-btn").addEventListener("click", newArticle);
+
+["input", "change"].forEach((evt) => {
+  $("tab-articles").addEventListener(evt, () => {
+    setDirty(true);
+    refreshDerived();
+  });
+});
+
+/* ---------- Kaydet, taslak, sürüm ---------- */
+
+async function saveArticle() {
+  const payload = buildPayload();
+  if (!payload.title) return setStatus("Başlık gerekli.", true);
+  if (payload.status === "scheduled" && !payload.scheduled_at) return setStatus("Zamanlanmış yayın için tarih seç.", true);
+
+  $("save-btn").disabled = true;
+  const query = currentId
+    ? sb.from("articles").update(payload).eq("id", currentId).select().single()
+    : sb.from("articles").insert(payload).select().single();
+  const { data, error } = await query;
+  $("save-btn").disabled = false;
+  if (error) return setStatus("Kaydedilemedi: " + error.message, true);
+
+  if (payload.featured) {
+    await sb.from("articles").update({ featured: false }).eq("featured", true).neq("id", data.id);
+  }
+  await sb.from("article_versions").insert({ article_id: data.id, title: payload.title, excerpt: payload.excerpt, body: payload.body });
+  localStorage.removeItem("karga24-draft-" + (currentId ?? "new"));
+  setStatus("Kaydedildi ✓");
+  await loadArticles();
+  openArticle(data);
+}
+
+$("save-btn").addEventListener("click", saveArticle);
+
+$("delete-btn").addEventListener("click", async () => {
+  if (!currentId) return;
+  if (!confirm("Bu yazı ve tüm sürümleri kalıcı olarak silinsin mi?")) return;
+  const { error } = await sb.from("articles").delete().eq("id", currentId);
+  if (error) return setStatus("Silinemedi: " + error.message, true);
+  localStorage.removeItem("karga24-draft-" + currentId);
+  newArticle();
+  loadArticles();
+});
+
+setInterval(() => {
+  if (!dirty || $("app").classList.contains("hidden")) return;
+  localStorage.setItem("karga24-draft-" + (currentId ?? "new"), JSON.stringify({ savedAt: Date.now(), payload: buildPayload() }));
+  $("draft-info").textContent = "Taslak yerel olarak kaydedildi · " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+}, 4000);
+
+function restoreDraftIfNewer(a) {
+  const key = "karga24-draft-" + a.id;
+  const raw = localStorage.getItem(key);
+  if (!raw) return;
+  const draft = JSON.parse(raw);
+  const serverTime = Date.parse(a.updated_at || a.created_at);
+  if (draft.savedAt <= serverTime) return localStorage.removeItem(key);
+  if (!confirm("Bu yazı için kaydedilmemiş bir taslak var. Geri yüklensin mi?")) return;
+  fillForm(draft.payload);
+  setDirty(true);
+}
+
+async function loadVersions(id) {
+  const box = $("history-list");
+  box.replaceChildren();
+  if (!id) return;
+  const { data } = await sb
+    .from("article_versions")
+    .select("*")
+    .eq("article_id", id)
+    .order("created_at", { ascending: false })
+    .limit(15);
+  (data || []).forEach((v) => {
+    const row = el("div", "history-item");
+    row.append(el("span", "mono", new Date(v.created_at).toLocaleString("tr-TR") + " · " + (v.title || "")));
+    const btn = el("button", "btn ghost small", "Geri yükle");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      $("title").value = v.title || "";
+      $("excerpt").value = v.excerpt || "";
+      editor.innerHTML = v.body || "";
+      setDirty(true);
+      refreshDerived();
+      setStatus("Sürüm yüklendi. Kalıcı olması için Kaydet'e bas.");
+    });
+    row.append(btn);
+    box.append(row);
+  });
+}
+
+/* ---------- Önizleme ve odak modu ---------- */
+
+$("preview-btn").addEventListener("click", () => {
+  const body = $("preview-body");
+  body.replaceChildren();
+  body.append(el("div", "mono", CATEGORY_LABELS[$("category").value]));
+  body.append(el("h1", null, $("title").value || "(başlıksız)"));
+  body.append(el("div", "byline", ($("author").value || AUTHOR) + " · " + new Date().toLocaleDateString("tr-TR")));
+  if (coverUrl) {
+    const img = el("img", "pcover");
+    img.src = coverUrl;
+    img.alt = "";
+    body.append(img);
+  }
+  if ($("excerpt").value) body.append(el("div", "pexcerpt", $("excerpt").value));
+  const content = el("div", "editor");
+  content.append(sanitize(editor.innerHTML));
+  body.append(content);
+  $("preview").classList.remove("hidden");
+});
+
+$("preview-close").addEventListener("click", () => $("preview").classList.add("hidden"));
+
+$("focus-btn").addEventListener("click", () => document.body.classList.toggle("focus-mode"));
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.body.classList.remove("focus-mode");
+    $("preview").classList.add("hidden");
+    $("picker").classList.add("hidden");
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    if (!$("app").classList.contains("hidden")) saveArticle();
+  }
+});
+
+/* ---------- Editör araçları ---------- */
+
+function saveRange() {
+  const sel = window.getSelection();
+  if (sel.rangeCount && editor.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange();
+}
+
+function restoreRange() {
+  if (!savedRange) return;
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(savedRange);
+}
+
+function insertHtml(html) {
+  editor.focus();
+  restoreRange();
+  const sel = window.getSelection();
+  if (sel.rangeCount && editor.contains(sel.anchorNode)) {
+    document.execCommand("insertHTML", false, html + "<p><br></p>");
+  } else {
+    editor.insertAdjacentHTML("beforeend", html + "<p><br></p>");
+  }
+  saveRange();
+  refreshDerived();
+  setDirty(true);
+}
+
+editor.addEventListener("keyup", saveRange);
+editor.addEventListener("mouseup", saveRange);
+editor.addEventListener("input", () => { saveRange(); refreshDerived(); });
+
+$("toolbar").addEventListener("mousedown", (e) => {
+  if (e.target.closest("button")) e.preventDefault();
+});
+
+document.querySelectorAll("#toolbar [data-cmd]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    editor.focus();
+    document.execCommand(btn.dataset.cmd, false, null);
+  });
+});
+
+document.querySelectorAll("#toolbar [data-block]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    editor.focus();
+    const current = document.queryCommandValue("formatBlock").toLowerCase();
+    const target = btn.dataset.block;
+    document.execCommand("formatBlock", false, current === target ? "p" : target);
+  });
+});
+
+document.querySelector('#toolbar [data-action="link"]').addEventListener("click", () => {
+  saveRange();
+  const url = prompt("Bağlantı adresi (https://...)");
+  if (!url) return;
+  editor.focus();
+  restoreRange();
+  document.execCommand("createLink", false, url);
+});
+
+document.querySelector('#toolbar [data-action="media"]').addEventListener("click", () => {
+  saveRange();
+  openPicker((m) => insertHtml(mediaHtml(m)));
+});
+
+/* ---------- Medya ---------- */
+
+function kindOf(file) {
+  return file.type.startsWith("video") ? "video" : "image";
+}
+
+async function uploadMedia(file) {
+  if (file.size > MAX_FILE) throw new Error("Dosya 50 MB'den büyük.");
+  const ext = (file.name.split(".").pop() || "bin").toLowerCase();
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "3600" });
+  if (error) throw error;
+  const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const { data, error: insertError } = await sb
+    .from("media")
+    .insert({ url, path, kind: kindOf(file), alt: "", credit: "" })
+    .select()
+    .single();
+  if (insertError) throw insertError;
+  return data;
+}
+
+function mediaThumb(m) {
+  const box = el("div", "media-thumb");
+  if (m.kind === "video") {
+    const v = el("video");
+    v.src = m.url;
+    v.controls = true;
+    v.preload = "metadata";
+    box.append(v);
+  } else {
+    const img = el("img");
+    img.src = m.url;
+    img.alt = m.alt || "";
+    box.append(img);
+  }
+  return box;
+}
+
+function mediaHtml(m) {
+  const caption = [m.alt, m.credit ? "Fotoğraf: " + m.credit : ""].filter(Boolean).join(" · ") || (m.kind === "video" ? "Video" : "Görsel");
+  const media = m.kind === "video"
+    ? `<video src="${esc(m.url)}" controls preload="metadata"></video>`
+    : `<img src="${esc(m.url)}" alt="${esc(m.alt || "")}">`;
+  return `<figure>${media}<figcaption>${esc(caption)}</figcaption></figure>`;
+}
+
+async function loadMedia() {
+  const { data, error } = await sb.from("media").select("*").order("created_at", { ascending: false });
+  if (error) return setStatus("Medya yüklenemedi: " + error.message, true, $("media-status"));
+  renderMediaGrid(data || []);
+}
+
+function renderMediaGrid(items) {
+  const grid = $("media-grid");
+  grid.replaceChildren();
+  if (!items.length) {
+    grid.append(el("p", "mono", "Henüz medya yok. Yükle ya da depoyu tara."));
+    return;
+  }
+  items.forEach((m) => {
+    const card = el("div", "media-card");
+    const body = el("div", "media-body");
+    const kind = el("span", "kind", m.kind === "video" ? "video" : "görsel");
+    const alt = el("input");
+    alt.placeholder = "Açıklama (alt metin)";
+    alt.value = m.alt || "";
+    const credit = el("input");
+    credit.placeholder = "Fotoğraf kredisi / kaynak";
+    credit.value = m.credit || "";
+
+    const actions = el("div", "media-actions");
+    const save = el("button", "btn ghost small", "Kaydet");
+    save.type = "button";
+    save.addEventListener("click", async () => {
+      const { error } = await sb.from("media").update({ alt: alt.value.trim(), credit: credit.value.trim() }).eq("id", m.id);
+      setStatus(error ? "Hata: " + error.message : "Kaydedildi ✓", !!error, $("media-status"));
+    });
+    const copy = el("button", "btn ghost small", "Bağlantıyı kopyala");
+    copy.type = "button";
+    copy.addEventListener("click", () => navigator.clipboard.writeText(m.url));
+    const del = el("button", "btn danger small", "Sil");
+    del.type = "button";
+    del.addEventListener("click", async () => {
+      if (!confirm("Bu dosya kalıcı olarak silinsin mi? Yazılarda kullanıldıysa görünmez olur.")) return;
+      await sb.storage.from("media").remove([m.path]);
+      const { error } = await sb.from("media").delete().eq("id", m.id);
+      if (error) return setStatus("Silinemedi: " + error.message, true, $("media-status"));
+      loadMedia();
+    });
+    actions.append(save, copy, del);
+
+    body.append(kind, alt, credit, actions);
+    card.append(mediaThumb(m), body);
+    grid.append(card);
+  });
+}
+
+$("media-img").addEventListener("change", (e) => handleMediaUpload(e, "media-status"));
+$("media-vid").addEventListener("change", (e) => handleMediaUpload(e, "media-status"));
+
+async function handleMediaUpload(e, statusId) {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  setStatus("Yükleniyor…", false, $(statusId));
+  try {
+    await uploadMedia(file);
+    setStatus("Yüklendi ✓", false, $(statusId));
+    loadMedia();
+  } catch (err) {
+    setStatus("Yüklenemedi: " + err.message, true, $(statusId));
+  }
+}
+
+$("media-import").addEventListener("click", async () => {
+  const { data: files, error } = await sb.storage.from("media").list("", { limit: 1000 });
+  if (error) return setStatus("Depo okunamadı: " + error.message, true, $("media-status"));
+  const { data: rows } = await sb.from("media").select("path");
+  const known = new Set((rows || []).map((r) => r.path));
+  const missing = files.filter((f) => f.id && !known.has(f.name));
+  for (const f of missing) {
+    const url = sb.storage.from("media").getPublicUrl(f.name).data.publicUrl;
+    const kind = /\.(mp4|webm|mov|ogg)$/i.test(f.name) ? "video" : "image";
+    await sb.from("media").insert({ url, path: f.name, kind, alt: "", credit: "" });
+  }
+  setStatus(`${missing.length} dosya içe aktarıldı.`, false, $("media-status"));
+  loadMedia();
+});
+
+$("cover-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  setStatus("Kapak yükleniyor…");
+  try {
+    const m = await uploadMedia(file);
+    setCover(m.url);
+    setDirty(true);
+    setStatus("Kapak eklendi ✓");
+  } catch (err) {
+    setStatus("Yüklenemedi: " + err.message, true);
+  }
+});
+
+$("cover-remove").addEventListener("click", () => {
+  setCover(null);
+  setDirty(true);
+});
+
+/* ---------- Medya seçici ---------- */
+
+function openPicker(onPick) {
+  pickerCallback = onPick;
+  $("picker").classList.remove("hidden");
+  renderPicker();
+}
+
+async function renderPicker() {
+  const grid = $("picker-grid");
+  grid.replaceChildren();
+  const { data } = await sb.from("media").select("*").order("created_at", { ascending: false });
+  (data || []).forEach((m) => {
+    const b = el("button", "picker-item");
+    b.type = "button";
+    b.append(mediaThumb(m), el("span", null, m.alt || m.path));
+    b.addEventListener("click", () => {
+      $("picker").classList.add("hidden");
+      if (pickerCallback) pickerCallback(m);
+    });
+    grid.append(b);
+  });
+  if (!data || !data.length) grid.append(el("p", "mono", "Henüz medya yok. Yeni yükle."));
+}
+
+$("picker-close").addEventListener("click", () => $("picker").classList.add("hidden"));
+
+$("picker-upload").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  setStatus("Yükleniyor…", false, $("picker-status"));
+  try {
+    await uploadMedia(file);
+    setStatus("Yüklendi, seçebilirsin.", false, $("picker-status"));
+    renderPicker();
+  } catch (err) {
+    setStatus("Yüklenemedi: " + err.message, true, $("picker-status"));
+  }
+});
+
+/* ---------- Son dakika ---------- */
+
+async function loadNews() {
+  const { data, error } = await sb.from("breaking_news").select("*").order("created_at", { ascending: false });
+  const list = $("news-list");
+  list.replaceChildren();
+  if (error) return setStatus("Yüklenemedi: " + error.message, true, $("news-status"));
+  data.forEach((n) => {
+    const row = el("div", "item");
+    const info = el("div");
+    info.append(el("h3", null, n.source + ": " + (n.body_tr || n.body)), document.createElement("br"), el("span", "pill" + (n.active ? " on" : ""), n.active ? "yayında" : "gizli"));
+    const actions = el("div", "row-actions");
+    const toggle = el("button", "btn ghost", n.active ? "Gizle" : "Göster");
+    toggle.type = "button";
+    toggle.addEventListener("click", async () => {
+      const { error } = await sb.from("breaking_news").update({ active: !n.active }).eq("id", n.id);
+      if (error) return setStatus("Hata: " + error.message, true, $("news-status"));
+      loadNews();
+    });
+    const del = el("button", "btn danger", "Sil");
+    del.type = "button";
+    del.addEventListener("click", async () => {
+      if (!confirm("Bu son dakika silinsin mi?")) return;
+      const { error } = await sb.from("breaking_news").delete().eq("id", n.id);
+      if (error) return setStatus("Silinemedi: " + error.message, true, $("news-status"));
+      loadNews();
+    });
+    actions.append(toggle, del);
+    row.append(info, actions);
+    list.append(row);
+  });
+}
+
+$("news-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { error } = await sb.from("breaking_news").insert({
+    source: $("news-source").value.trim(),
+    body: $("news-body").value.trim(),
+    active: $("news-active").checked
+  });
+  if (error) return setStatus("Eklenemedi: " + error.message, true, $("news-status"));
+  e.target.reset();
+  $("news-active").checked = true;
+  setStatus("Eklendi ✓", false, $("news-status"));
+  loadNews();
+});
+
+["excerpt", "meta-desc"].forEach((id) => $(id).addEventListener("input", refreshDerived));
+$("status-select").addEventListener("change", refreshDerived);
+
+/* ---------- Oturum ---------- */
+
+sb.auth.onAuthStateChange((_event, session) => {
+  if (session) showApp(session);
+  else showLogin();
+});
+
+const { data } = await sb.auth.getSession();
+if (data.session) showApp(data.session);
+else showLogin();
