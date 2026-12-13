@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>karga24 · panel</title>
+  <title>karga24 · stüdyo</title>
   <link rel="icon" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,42 +15,40 @@
       --soft: #f6f6f6;
       --line: #e9eaeb;
       --ink: #111111;
-      --dim: #5c5f61;
+      --dim: #6b6e70;
       --accent: #d4342b;
       --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--ink); font-family: var(--sans); min-height: 100vh; }
+    body { background: var(--soft); color: var(--ink); font-family: var(--sans); min-height: 100vh; }
     button, input, select, textarea { font: inherit; color: inherit; }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; }
-    .head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid var(--ink);
-      padding-bottom: 14px;
-      margin-bottom: 28px;
-    }
-    .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.03em; }
-    .logo .num { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 1px 6px; margin-left: 3px; }
-    .logo-img { height: 38px; width: auto; margin-right: 8px; mix-blend-mode: multiply; }
-    .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: 0.03em; }
+
     .btn {
       background: var(--ink);
       color: var(--bg);
-      border: none;
+      border: 1px solid var(--ink);
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 9px 14px;
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
-    .btn.danger { background: none; color: var(--accent); border: 1px solid var(--line); }
+    .btn.ghost { background: var(--bg); color: var(--ink); border-color: var(--line); }
+    .btn.danger { background: var(--bg); color: var(--accent); border-color: var(--line); }
+    .btn.full { width: 100%; justify-content: center; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .card { border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 24px; }
-    .card h2 { font-size: 18px; margin-bottom: 16px; }
+
+    /* Login */
+    .login { max-width: 380px; margin: 14vh auto; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
+    .login h1 { font-size: 22px; margin-bottom: 4px; }
+    .login .mono { display: block; margin-bottom: 18px; }
     .field { display: grid; gap: 6px; margin-bottom: 14px; }
     .field label { font-size: 13px; font-weight: 600; color: var(--dim); }
     .field input, .field select, .field textarea {
@@ -60,103 +58,257 @@
       padding: 10px 12px;
       width: 100%;
     }
-    .field textarea { min-height: 140px; resize: vertical; }
-    .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 14px; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .status { font-size: 14px; color: var(--dim); }
+    .status { font-size: 13px; color: var(--dim); }
     .status.error { color: var(--accent); }
-    .list { display: grid; gap: 0; }
-    .item {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 14px 4px;
+
+    /* Top bar */
+    .topbar {
+      background: var(--bg);
       border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
     }
-    .item h3 { font-size: 16px; line-height: 1.35; }
-    .item .meta { font-size: 13px; color: var(--dim); margin-top: 2px; }
-    .pill {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      margin-right: 6px;
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; }
+    .logo img { height: 34px; mix-blend-mode: multiply; }
+    .logo .num { background: var(--ink); color: var(--bg); border-radius: 7px; padding: 1px 6px; }
+    .tabs { display: flex; gap: 4px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+    .tabs button {
+      background: none; border: none; border-radius: 9px; padding: 7px 14px; font-weight: 600; font-size: 14px; color: var(--dim); cursor: pointer;
     }
+    .tabs button.active { background: var(--ink); color: var(--bg); }
+    .top-right { display: flex; align-items: center; gap: 12px; }
+
+    /* Articles layout */
+    .layout { display: grid; grid-template-columns: 290px 1fr; min-height: calc(100vh - 62px); }
+    .side { background: var(--bg); border-right: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .article-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .art {
+      border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; background: none;
+    }
+    .art:hover { background: var(--soft); }
+    .art.active { border-color: var(--line); background: var(--soft); }
+    .art h4 { font-size: 14px; line-height: 1.35; margin-bottom: 4px; }
+    .art .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pill { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); }
     .pill.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .hidden { display: none !important; }
+
+    /* Editor */
+    .editor-wrap { padding: 20px 28px 60px; overflow-x: hidden; }
+    .editor-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .editor-head .actions { display: flex; gap: 8px; align-items: center; }
+    .sheet { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 28px 34px 40px; max-width: 860px; margin: 0 auto; }
+    .title-input {
+      width: 100%; border: none; outline: none; background: none; font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px;
+    }
+    .title-input::placeholder { color: #c4c6c8; }
+    .excerpt-input {
+      width: 100%; border: none; outline: none; background: none; resize: none; font-size: 17px; color: var(--dim); line-height: 1.5; min-height: 48px; margin-bottom: 14px;
+    }
+    .meta-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .meta-row select { border: 1px solid var(--line); background: var(--soft); border-radius: 10px; padding: 7px 10px; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .cover-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .cover-preview { width: 160px; height: 96px; border-radius: 12px; border: 1px dashed var(--line); background: var(--soft); overflow: hidden; display: grid; place-items: center; }
+    .cover-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .cover-preview span { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+    .toolbar {
+      position: sticky;
+      top: 62px;
+      z-index: 4;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .tool {
+      background: none; border: none; border-radius: 8px; min-width: 34px; height: 34px; padding: 0 9px; cursor: pointer; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .tool:hover { background: var(--soft); }
+    .tool.wide { font-size: 13px; }
+    .tool-sep { width: 1px; background: var(--line); margin: 4px 4px; }
+    label.tool { cursor: pointer; }
+
+    .editor {
+      min-height: 420px;
+      font-size: 18px;
+      line-height: 1.75;
+      outline: none;
+    }
+    .editor:empty::before { content: attr(data-placeholder); color: #b5b8ba; }
+    .editor h2 { font-size: 28px; line-height: 1.2; margin: 1.4em 0 0.5em; letter-spacing: -0.02em; }
+    .editor h3 { font-size: 22px; line-height: 1.3; margin: 1.2em 0 0.4em; }
+    .editor blockquote { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; color: var(--dim); font-style: italic; margin: 1em 0; }
+    .editor ul, .editor ol { padding-left: 1.4em; margin: 0.6em 0; }
+    .editor a { color: var(--accent); }
+    .editor figure { margin: 1.4em 0; }
+    .editor figure img, .editor figure video { width: 100%; border-radius: 12px; display: block; background: var(--soft); }
+    .editor figcaption { font-size: 14px; color: var(--dim); margin-top: 8px; text-align: center; outline: none; }
+    .editor-hint { margin-top: 14px; font-size: 12px; color: var(--dim); }
+
+    /* News tab */
+    .news { padding: 28px; max-width: 760px; margin: 0 auto; }
+    .card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+    .card h2 { font-size: 18px; margin-bottom: 14px; }
+    .item { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+    .item h3 { font-size: 15px; line-height: 1.4; }
+    .item .row-actions { display: flex; gap: 8px; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { border-right: none; border-bottom: 1px solid var(--line); max-height: 260px; }
+      .editor-wrap { padding: 16px; }
+      .sheet { padding: 20px; }
+      .title-input { font-size: 28px; }
+      .toolbar { top: 0; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="head">
-      <div class="logo"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></div>
-      <div id="session-bar" class="hidden">
+
+  <div id="login-view" class="login hidden">
+    <div class="logo" style="margin-bottom: 18px;">
+      <img src="logo.png" alt="">karga<span class="num">24</span>
+    </div>
+    <h1>Stüdyo girişi</h1>
+    <span class="mono">Sadece yetkili hesap</span>
+    <form id="login-form">
+      <div class="field">
+        <label for="email">E-posta</label>
+        <input id="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Şifre</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button type="submit" class="btn" id="login-btn">Giriş yap</button>
+        <span class="status error" id="login-error"></span>
+      </div>
+    </form>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="logo"><img src="logo.png" alt="">karga<span class="num">24</span></div>
+      <nav class="tabs">
+        <button type="button" data-tab="articles" class="active">Yazılar</button>
+        <button type="button" data-tab="news">Son dakika</button>
+      </nav>
+      <div class="top-right">
+        <span class="mono" id="who"></span>
         <button type="button" class="btn ghost" id="logout">Çıkış</button>
       </div>
-    </div>
+    </header>
 
-    <section id="login-view" class="card hidden">
-      <h2>Panel girişi</h2>
-      <form id="login-form">
-        <div class="field">
-          <label for="email">E-posta</label>
-          <input id="email" type="email" autocomplete="username" required>
-        </div>
-        <div class="field">
-          <label for="password">Şifre</label>
-          <input id="password" type="password" autocomplete="current-password" required>
-        </div>
-        <div class="row-actions">
-          <button type="submit" class="btn" id="login-btn">Giriş yap</button>
-          <span class="status error" id="login-error"></span>
-        </div>
-      </form>
-    </section>
+    <section id="tab-articles" class="layout">
+      <aside class="side">
+        <button type="button" class="btn full" id="new-btn">+ Yeni yazı</button>
+        <div class="filters" id="filters"></div>
+        <div class="article-list" id="article-list"></div>
+      </aside>
 
-    <section id="editor-view" class="hidden">
-      <div class="card">
-        <h2 id="form-title">Yeni yazı</h2>
-        <form id="article-form">
-          <input type="hidden" id="article-id">
-          <div class="field">
-            <label for="title">Başlık</label>
-            <input id="title" type="text" required>
+      <main class="editor-wrap">
+        <div class="editor-head">
+          <span class="status" id="status"></span>
+          <div class="actions">
+            <a id="view-link" class="btn ghost hidden" target="_blank" rel="noopener">Görüntüle ↗</a>
+            <button type="button" class="btn danger hidden" id="delete-btn">Sil</button>
+            <button type="button" class="btn" id="save-btn">Kaydet</button>
           </div>
-          <div class="field">
-            <label for="category">Kategori</label>
-            <select id="category" required>
+        </div>
+
+        <div class="sheet">
+          <div class="cover-row">
+            <div class="cover-preview" id="cover-preview"><span>kapak yok</span></div>
+            <div style="display:grid; gap:8px;">
+              <label class="btn ghost" style="width:max-content;">Kapak görseli seç
+                <input type="file" id="cover-file" accept="image/*" hidden>
+              </label>
+              <button type="button" class="btn ghost hidden" id="cover-remove" style="width:max-content;">Kapağı kaldır</button>
+            </div>
+          </div>
+
+          <input class="title-input" id="title" placeholder="Başlık" maxlength="200">
+          <textarea class="excerpt-input" id="excerpt" placeholder="Kısa özet: listelerde ve ana sayfada görünür" rows="2"></textarea>
+
+          <div class="meta-row">
+            <select id="category">
               <option value="yazilar">Yazılar</option>
               <option value="bulten">Bülten</option>
               <option value="veri">Veri Raporları</option>
               <option value="harita">Harita / İnfografik</option>
               <option value="podcast">Podcast</option>
             </select>
+            <label class="switch"><input type="checkbox" id="published"> Yayında</label>
+            <span class="mono" id="wordcount" style="margin-left:auto;"></span>
+          </div>
+
+          <div class="toolbar" id="toolbar">
+            <button type="button" class="tool" data-cmd="bold" title="Kalın (Ctrl+B)"><b>B</b></button>
+            <button type="button" class="tool" data-cmd="italic" title="İtalik (Ctrl+I)"><i>I</i></button>
+            <button type="button" class="tool" data-cmd="underline" title="Altı çizili (Ctrl+U)"><u>U</u></button>
+            <span class="tool-sep"></span>
+            <button type="button" class="tool wide" data-block="h2" title="Başlık">H2</button>
+            <button type="button" class="tool wide" data-block="h3" title="Alt başlık">H3</button>
+            <button type="button" class="tool" data-block="blockquote" title="Alıntı">❝</button>
+            <span class="tool-sep"></span>
+            <button type="button" class="tool" data-cmd="insertUnorderedList" title="Madde listesi">•</button>
+            <button type="button" class="tool" data-cmd="insertOrderedList" title="Numaralı liste">1.</button>
+            <button type="button" class="tool" data-action="link" title="Bağlantı ekle">🔗</button>
+            <span class="tool-sep"></span>
+            <label class="tool" title="Görsel ekle">🖼 Görsel<input type="file" id="img-file" accept="image/*" hidden></label>
+            <label class="tool" title="Video ekle">🎬 Video<input type="file" id="vid-file" accept="video/*" hidden></label>
+            <span class="tool-sep"></span>
+            <button type="button" class="tool" data-cmd="removeFormat" title="Biçimi temizle">⌫</button>
+          </div>
+
+          <div id="editor" class="editor" contenteditable="true" data-placeholder="Yazını buraya yaz…"></div>
+          <p class="editor-hint">Görsel ve videolar imlecin olduğu yere eklenir. Dosya başına en fazla 50 MB. Kaydetmek için Ctrl+S.</p>
+        </div>
+      </main>
+    </section>
+
+    <section id="tab-news" class="news hidden">
+      <div class="card">
+        <h2>Son dakika şeridi</h2>
+        <form id="news-form">
+          <div class="field">
+            <label for="news-source">Kaynak</label>
+            <input id="news-source" type="text" placeholder="örn. Reuters" required>
           </div>
           <div class="field">
-            <label for="excerpt">Özet (ana sayfada ve listelerde görünür)</label>
-            <input id="excerpt" type="text">
+            <label for="news-body">Son dakika metni</label>
+            <input id="news-body" type="text" required>
           </div>
-          <div class="field">
-            <label for="body">Yazı</label>
-            <textarea id="body"></textarea>
-          </div>
-          <label class="check">
-            <input type="checkbox" id="published"> Yayınla (işaretli değilse sadece sen görürsün)
+          <label class="switch" style="margin-bottom:14px;">
+            <input type="checkbox" id="news-active" checked> Yayında
           </label>
-          <div class="row-actions">
-            <button type="submit" class="btn" id="save-btn">Kaydet</button>
-            <button type="button" class="btn ghost hidden" id="cancel-edit">Düzenlemeyi iptal et</button>
-            <span class="status" id="form-status"></span>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="submit" class="btn">Ekle</button>
+            <span class="status" id="news-status"></span>
           </div>
         </form>
       </div>
-
       <div class="card">
-        <h2>Yazılar</h2>
-        <div class="list" id="article-list"></div>
+        <div id="news-list"></div>
       </div>
     </section>
   </div>
@@ -166,6 +318,7 @@
 
     const SUPABASE_URL = "https://rqoiwebhqpqbkkhmlehf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo";
+    const MAX_FILE = 50 * 1024 * 1024;
 
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -173,132 +326,39 @@
       yazilar: "Yazılar",
       bulten: "Bülten",
       veri: "Veri Raporları",
-      harita: "Harita / İnfografik",
+      harita: "Harita",
       podcast: "Podcast"
     };
 
     const $ = (id) => document.getElementById(id);
+    const editor = $("editor");
+
+    let articles = [];
+    let currentId = null;
+    let coverUrl = null;
+    let filter = "all";
+    let savedRange = null;
+
+    function setStatus(text, isError = false, el = $("status")) {
+      el.textContent = text;
+      el.classList.toggle("error", isError);
+      if (!isError && text) setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 2500);
+    }
+
+    /* ---------- Giriş ---------- */
 
     function showLogin() {
       $("login-view").classList.remove("hidden");
-      $("editor-view").classList.add("hidden");
-      $("session-bar").classList.add("hidden");
+      $("app").classList.add("hidden");
     }
 
-    function showEditor() {
+    async function showApp(session) {
       $("login-view").classList.add("hidden");
-      $("editor-view").classList.remove("hidden");
-      $("session-bar").classList.remove("hidden");
-      loadArticles();
-    }
-
-    function resetForm() {
-      $("article-form").reset();
-      $("article-id").value = "";
-      $("form-title").textContent = "Yeni yazı";
-      $("cancel-edit").classList.add("hidden");
-      $("form-status").textContent = "";
-      $("form-status").classList.remove("error");
-    }
-
-    function setStatus(text, isError = false) {
-      const el = $("form-status");
-      el.textContent = text;
-      el.classList.toggle("error", isError);
-    }
-
-    async function loadArticles() {
-      const { data, error } = await sb
-        .from("articles")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      const list = $("article-list");
-      list.replaceChildren();
-
-      if (error) {
-        setStatus("Yazılar yüklenemedi: " + error.message, true);
-        return;
-      }
-
-      if (!data.length) {
-        const p = document.createElement("p");
-        p.className = "status";
-        p.textContent = "Henüz yazı yok.";
-        list.append(p);
-        return;
-      }
-
-      data.forEach((a) => {
-        const row = document.createElement("div");
-        row.className = "item";
-
-        const info = document.createElement("div");
-        const title = document.createElement("h3");
-        title.textContent = a.title;
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        const pill = document.createElement("span");
-        pill.className = "pill" + (a.published ? " on" : "");
-        pill.textContent = a.published ? "yayında" : "taslak";
-        meta.append(pill, document.createTextNode(CATEGORY_LABELS[a.category] + " · " + new Date(a.created_at).toLocaleDateString("tr-TR")));
-        info.append(title, meta);
-
-        const actions = document.createElement("div");
-        actions.className = "row-actions";
-
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "btn ghost";
-        editBtn.textContent = "Düzenle";
-        editBtn.addEventListener("click", () => fillForm(a));
-
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "btn ghost";
-        toggleBtn.textContent = a.published ? "Yayından kaldır" : "Yayınla";
-        toggleBtn.addEventListener("click", () => togglePublish(a));
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn danger";
-        delBtn.textContent = "Sil";
-        delBtn.addEventListener("click", () => removeArticle(a));
-
-        actions.append(editBtn, toggleBtn, delBtn);
-        row.append(info, actions);
-        list.append(row);
-      });
-    }
-
-    function fillForm(a) {
-      $("article-id").value = a.id;
-      $("title").value = a.title;
-      $("category").value = a.category;
-      $("excerpt").value = a.excerpt || "";
-      $("body").value = a.body || "";
-      $("published").checked = a.published;
-      $("form-title").textContent = "Yazıyı düzenle";
-      $("cancel-edit").classList.remove("hidden");
-      setStatus("");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    async function togglePublish(a) {
-      const { error } = await sb
-        .from("articles")
-        .update({ published: !a.published })
-        .eq("id", a.id);
-      if (error) return setStatus("Hata: " + error.message, true);
-      loadArticles();
-    }
-
-    async function removeArticle(a) {
-      if (!confirm(`"${a.title}" silinsin mi?`)) return;
-      const { error } = await sb.from("articles").delete().eq("id", a.id);
-      if (error) return setStatus("Silinemedi: " + error.message, true);
-      resetForm();
-      loadArticles();
+      $("app").classList.remove("hidden");
+      $("who").textContent = session.user.email;
+      buildFilters();
+      await loadArticles();
+      newArticle();
     }
 
     $("login-form").addEventListener("submit", async (e) => {
@@ -315,40 +375,364 @@
 
     $("logout").addEventListener("click", () => sb.auth.signOut());
 
-    $("cancel-edit").addEventListener("click", resetForm);
+    /* ---------- Sekmeler ---------- */
 
-    $("article-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    document.querySelectorAll(".tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+        $("tab-articles").classList.toggle("hidden", btn.dataset.tab !== "articles");
+        $("tab-news").classList.toggle("hidden", btn.dataset.tab !== "news");
+        if (btn.dataset.tab === "news") loadNews();
+      });
+    });
+
+    /* ---------- Yazı listesi ---------- */
+
+    function buildFilters() {
+      const box = $("filters");
+      box.replaceChildren();
+      [["all", "Tümü"], ...Object.entries(CATEGORY_LABELS)].forEach(([key, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (filter === key ? " active" : "");
+        b.textContent = label;
+        b.addEventListener("click", () => {
+          filter = key;
+          buildFilters();
+          renderList();
+        });
+        box.append(b);
+      });
+    }
+
+    async function loadArticles() {
+      const { data, error } = await sb
+        .from("articles")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) return setStatus("Yazılar yüklenemedi: " + error.message, true);
+      articles = data;
+      renderList();
+    }
+
+    function renderList() {
+      const list = $("article-list");
+      const items = articles.filter((a) => filter === "all" || a.category === filter);
+      list.replaceChildren();
+      if (!items.length) {
+        const p = document.createElement("p");
+        p.className = "mono";
+        p.textContent = "Bu kategoride yazı yok.";
+        list.append(p);
+        return;
+      }
+      items.forEach((a) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "art" + (a.id === currentId ? " active" : "");
+        const h = document.createElement("h4");
+        h.textContent = a.title || "(başlıksız)";
+        const row = document.createElement("div");
+        row.className = "row";
+        const pill = document.createElement("span");
+        pill.className = "pill" + (a.published ? " on" : "");
+        pill.textContent = a.published ? "yayında" : "taslak";
+        const meta = document.createElement("span");
+        meta.className = "mono";
+        meta.textContent = CATEGORY_LABELS[a.category] + " · " + new Date(a.created_at).toLocaleDateString("tr-TR");
+        row.append(pill, meta);
+        btn.append(h, row);
+        btn.addEventListener("click", () => openArticle(a));
+        list.append(btn);
+      });
+    }
+
+    /* ---------- Yazı formu ---------- */
+
+    function setCover(url) {
+      coverUrl = url || null;
+      const box = $("cover-preview");
+      box.replaceChildren();
+      if (coverUrl) {
+        const img = document.createElement("img");
+        img.src = coverUrl;
+        img.alt = "";
+        box.append(img);
+      } else {
+        const s = document.createElement("span");
+        s.textContent = "kapak yok";
+        box.append(s);
+      }
+      $("cover-remove").classList.toggle("hidden", !coverUrl);
+    }
+
+    function updateWordCount() {
+      const text = editor.innerText.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const minutes = Math.max(1, Math.round(words / 200));
+      $("wordcount").textContent = `${words} kelime · ~${minutes} dk okuma`;
+    }
+
+    function openArticle(a) {
+      currentId = a.id;
+      $("title").value = a.title;
+      $("excerpt").value = a.excerpt || "";
+      $("category").value = a.category;
+      $("published").checked = a.published;
+      editor.innerHTML = a.body || "";
+      setCover(a.cover_url);
+      $("delete-btn").classList.remove("hidden");
+      const link = $("view-link");
+      link.classList.toggle("hidden", !a.published);
+      link.href = "article.html?id=" + a.id;
+      updateWordCount();
+      renderList();
+    }
+
+    function newArticle() {
+      currentId = null;
+      $("title").value = "";
+      $("excerpt").value = "";
+      $("category").value = "yazilar";
+      $("published").checked = false;
+      editor.innerHTML = "";
+      setCover(null);
+      $("delete-btn").classList.add("hidden");
+      $("view-link").classList.add("hidden");
+      updateWordCount();
+      renderList();
+      $("title").focus();
+    }
+
+    $("new-btn").addEventListener("click", newArticle);
+
+    async function saveArticle() {
+      const title = $("title").value.trim();
+      if (!title) return setStatus("Başlık gerekli.", true);
       $("save-btn").disabled = true;
-      const id = $("article-id").value;
       const payload = {
-        title: $("title").value.trim(),
+        title,
         category: $("category").value,
         excerpt: $("excerpt").value.trim(),
-        body: $("body").value,
-        published: $("published").checked
+        body: editor.innerHTML,
+        published: $("published").checked,
+        cover_url: coverUrl
       };
-
-      const result = id
-        ? await sb.from("articles").update(payload).eq("id", id)
-        : await sb.from("articles").insert(payload);
-
+      const query = currentId
+        ? sb.from("articles").update(payload).eq("id", currentId).select().single()
+        : sb.from("articles").insert(payload).select().single();
+      const { data, error } = await query;
       $("save-btn").disabled = false;
-      if (result.error) return setStatus("Kaydedilemedi: " + result.error.message, true);
+      if (error) return setStatus("Kaydedilemedi: " + error.message, true);
+      setStatus("Kaydedildi ✓");
+      await loadArticles();
+      openArticle(data);
+    }
 
-      setStatus("Kaydedildi.");
-      resetForm();
-      setStatus("Kaydedildi.");
+    $("save-btn").addEventListener("click", saveArticle);
+
+    $("delete-btn").addEventListener("click", async () => {
+      if (!currentId) return;
+      if (!confirm("Bu yazı kalıcı olarak silinsin mi?")) return;
+      const { error } = await sb.from("articles").delete().eq("id", currentId);
+      if (error) return setStatus("Silinemedi: " + error.message, true);
+      newArticle();
       loadArticles();
     });
 
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (!$("app").classList.contains("hidden")) saveArticle();
+      }
+    });
+
+    /* ---------- Editör ---------- */
+
+    function saveRange() {
+      const sel = window.getSelection();
+      if (sel.rangeCount && editor.contains(sel.anchorNode)) {
+        savedRange = sel.getRangeAt(0).cloneRange();
+      }
+    }
+    editor.addEventListener("keyup", saveRange);
+    editor.addEventListener("mouseup", saveRange);
+    editor.addEventListener("input", () => { saveRange(); updateWordCount(); });
+
+    $("toolbar").addEventListener("mousedown", (e) => {
+      if (e.target.closest("button")) e.preventDefault();
+    });
+
+    document.querySelectorAll("#toolbar [data-cmd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editor.focus();
+        document.execCommand(btn.dataset.cmd, false, null);
+      });
+    });
+
+    document.querySelectorAll("#toolbar [data-block]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editor.focus();
+        const current = document.queryCommandValue("formatBlock").toLowerCase();
+        const target = btn.dataset.block;
+        document.execCommand("formatBlock", false, current === target ? "p" : target);
+      });
+    });
+
+    document.querySelector('#toolbar [data-action="link"]').addEventListener("click", () => {
+      const url = prompt("Bağlantı adresi (https://...)");
+      if (!url) return;
+      editor.focus();
+      restoreRange();
+      document.execCommand("createLink", false, url);
+    });
+
+    function restoreRange() {
+      if (!savedRange) return;
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+
+    function insertHtml(html) {
+      editor.focus();
+      restoreRange();
+      const sel = window.getSelection();
+      if (sel.rangeCount && editor.contains(sel.anchorNode)) {
+        document.execCommand("insertHTML", false, html + "<p><br></p>");
+      } else {
+        editor.insertAdjacentHTML("beforeend", html + "<p><br></p>");
+      }
+      saveRange();
+      updateWordCount();
+    }
+
+    async function uploadFile(file) {
+      if (file.size > MAX_FILE) throw new Error("Dosya 50 MB'den büyük.");
+      const ext = (file.name.split(".").pop() || "bin").toLowerCase();
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from("media").upload(path, file, {
+        contentType: file.type,
+        cacheControl: "3600"
+      });
+      if (error) throw error;
+      return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+    }
+
+    $("img-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      setStatus("Görsel yükleniyor…");
+      try {
+        const url = await uploadFile(file);
+        insertHtml(`<figure><img src="${url}" alt=""><figcaption>Görsel açıklaması</figcaption></figure>`);
+        setStatus("Görsel eklendi ✓");
+      } catch (err) {
+        setStatus("Yüklenemedi: " + err.message, true);
+      }
+    });
+
+    $("vid-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      setStatus("Video yükleniyor, büyük dosyalar biraz sürebilir…");
+      try {
+        const url = await uploadFile(file);
+        insertHtml(`<figure><video src="${url}" controls preload="metadata"></video><figcaption>Video açıklaması</figcaption></figure>`);
+        setStatus("Video eklendi ✓");
+      } catch (err) {
+        setStatus("Yüklenemedi: " + err.message, true);
+      }
+    });
+
+    $("cover-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      setStatus("Kapak yükleniyor…");
+      try {
+        setCover(await uploadFile(file));
+        setStatus("Kapak eklendi ✓");
+      } catch (err) {
+        setStatus("Yüklenemedi: " + err.message, true);
+      }
+    });
+
+    $("cover-remove").addEventListener("click", () => setCover(null));
+
+    /* ---------- Son dakika ---------- */
+
+    async function loadNews() {
+      const { data, error } = await sb
+        .from("breaking_news")
+        .select("*")
+        .order("created_at", { ascending: false });
+      const list = $("news-list");
+      list.replaceChildren();
+      if (error) return setStatus("Yüklenemedi: " + error.message, true, $("news-status"));
+      data.forEach((n) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        const info = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = n.source + ": " + (n.body_tr || n.body);
+        const meta = document.createElement("span");
+        meta.className = "pill" + (n.active ? " on" : "");
+        meta.textContent = n.active ? "yayında" : "gizli";
+        info.append(title, document.createElement("br"), meta);
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "btn ghost";
+        toggle.textContent = n.active ? "Gizle" : "Göster";
+        toggle.addEventListener("click", async () => {
+          const { error } = await sb.from("breaking_news").update({ active: !n.active }).eq("id", n.id);
+          if (error) return setStatus("Hata: " + error.message, true, $("news-status"));
+          loadNews();
+        });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn danger";
+        del.textContent = "Sil";
+        del.addEventListener("click", async () => {
+          if (!confirm("Bu son dakika silinsin mi?")) return;
+          const { error } = await sb.from("breaking_news").delete().eq("id", n.id);
+          if (error) return setStatus("Silinemedi: " + error.message, true, $("news-status"));
+          loadNews();
+        });
+        actions.append(toggle, del);
+        row.append(info, actions);
+        list.append(row);
+      });
+    }
+
+    $("news-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from("breaking_news").insert({
+        source: $("news-source").value.trim(),
+        body: $("news-body").value.trim(),
+        active: $("news-active").checked
+      });
+      if (error) return setStatus("Eklenemedi: " + error.message, true, $("news-status"));
+      e.target.reset();
+      $("news-active").checked = true;
+      setStatus("Eklendi ✓", false, $("news-status"));
+      loadNews();
+    });
+
+    /* ---------- Oturum ---------- */
+
     sb.auth.onAuthStateChange((_event, session) => {
-      if (session) showEditor();
+      if (session) showApp(session);
       else showLogin();
     });
 
     const { data } = await sb.auth.getSession();
-    if (data.session) showEditor();
+    if (data.session) showApp(data.session);
     else showLogin();
   </script>
 </body>
