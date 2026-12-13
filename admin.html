@@ -484,7 +484,7 @@
       $("delete-btn").classList.remove("hidden");
       const link = $("view-link");
       link.classList.toggle("hidden", !a.published);
-      link.href = "article.html?id=" + a.id;
+      link.href = "/yazi/" + a.id;
       updateWordCount();
       renderList();
     }
