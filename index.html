@@ -828,7 +828,7 @@
       ]).map((node, i) => {
         if (i % 2 === 0) {
           const n = data[i / 2];
-          node.append(el("span", "src", n.source), document.createTextNode(n.body));
+          node.append(el("span", "src", n.source), document.createTextNode(n.body_tr || n.body));
         }
         return node;
       });
