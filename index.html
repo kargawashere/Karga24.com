@@ -90,6 +90,39 @@
       margin-left: 4px;
       font-size: 18px;
     }
+    .ticker {
+      display: flex;
+      align-items: stretch;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .ticker[hidden] { display: none; }
+    .ticker-label {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 8px 14px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-window { flex: 1; overflow: hidden; }
+    .ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      padding: 8px 0;
+      animation: tick 30s linear infinite;
+    }
+    .ticker-track .item { padding-right: 28px; font-size: 14px; }
+    .ticker-track .src { font-weight: 700; color: var(--accent); margin-right: 8px; }
+    .ticker-track .sep { color: var(--dim); padding-right: 28px; }
+    @keyframes tick {
+      from { transform: translateX(0); }
+      to { transform: translateX(-25%); }
+    }
     .logo-img {
       height: 42px;
       width: auto;
@@ -346,6 +379,11 @@
     <div class="clocks" id="clocks"></div>
   </div>
 
+  <div class="ticker" id="ticker" hidden>
+    <div class="ticker-label" data-i18n="tickerLabel"></div>
+    <div class="ticker-window"><div class="ticker-track" id="ticker-track"></div></div>
+  </div>
+
   <header class="top">
     <div class="top-in">
       <a href="#" class="logo" aria-label="karga24"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></a>
@@ -513,6 +551,7 @@
         navMaps: "Harita",
         navPodcast: "Podcast",
         navAbout: "Hakkında",
+        tickerLabel: "SON DAKİKA",
         themeLight: "Açık moda geç",
         themeDark: "Koyu moda geç",
         featImg: "Öne çıkan yazı",
@@ -570,6 +609,7 @@
         navMaps: "Maps",
         navPodcast: "Podcast",
         navAbout: "About",
+        tickerLabel: "BREAKING",
         themeLight: "Switch to light mode",
         themeDark: "Switch to dark mode",
         featImg: "Featured essay",
@@ -771,6 +811,36 @@
     }
 
     loadPublished();
+
+    async function loadTicker() {
+      const { data, error } = await sb
+        .from("breaking_news")
+        .select("*")
+        .eq("active", true)
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+      if (error || !data || !data.length) return;
+
+      const sequence = () => data.flatMap((n) => [
+        el("span", "item", null),
+        el("span", "sep", "•")
+      ]).map((node, i) => {
+        if (i % 2 === 0) {
+          const n = data[i / 2];
+          node.append(el("span", "src", n.source), document.createTextNode(n.body));
+        }
+        return node;
+      });
+
+      const track = document.getElementById("ticker-track");
+      track.replaceChildren(...sequence(), ...sequence(), ...sequence(), ...sequence());
+      track.style.animationDuration = Math.max(25, data.length * 12) + "s";
+      document.getElementById("ticker").hidden = false;
+    }
+
+    loadTicker();
+    setInterval(loadTicker, 60000);
   </script>
 </body>
 </html>
