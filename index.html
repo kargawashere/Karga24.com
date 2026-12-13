@@ -334,6 +334,8 @@
     .article-main .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; }
     .article-main .meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
     .article-main .excerpt { margin-top: 20px; padding: 16px 18px; border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 12px 12px 0; color: var(--dim); font-size: 17px; }
+    .article-main .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .article-main .tag-pill { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--dim); }
     .article-main .body { margin-top: 32px; font-size: 18px; line-height: 1.75; }
     .article-main .body p { margin-bottom: 1.1em; }
     .article-main .body h2 { font-size: 28px; line-height: 1.25; margin: 1.6em 0 0.5em; letter-spacing: -0.02em; }
@@ -864,11 +866,14 @@
         .order("created_at", { ascending: false });
       if (error || !data || !data.length) return;
 
+      const featured = data.find((a) => a.featured) || data[0];
+      const rest = data.filter((a) => a !== featured);
+
       const hero = document.querySelector(".hero > a.card");
-      fillCard(hero, data[0], "h2");
+      fillCard(hero, featured, "h2");
 
       document.querySelectorAll(".side > a.card").forEach((card, i) => {
-        if (data[i + 1]) fillCard(card, data[i + 1], "h3");
+        if (rest[i]) fillCard(card, rest[i], "h3");
       });
 
       const latest = document.querySelector('[data-view="home"] .list');
@@ -966,7 +971,7 @@
       root.replaceChildren(
         el("span", "label", CAT[data.category] ? CAT[data.category][lang()] : data.category),
         el("h1", null, data.title),
-        el("div", "meta", fmtDate(data.created_at))
+        el("div", "meta", fmtDate(data.created_at) + " · " + (data.author || "Berkan Yeşilesma"))
       );
       if (data.cover_url) {
         const cover = el("img", "cover");
@@ -975,6 +980,11 @@
         root.append(cover);
       }
       if (data.excerpt) root.append(el("div", "excerpt", data.excerpt));
+      if (data.tags && data.tags.length) {
+        const tags = el("div", "tags");
+        data.tags.forEach((t) => tags.append(el("span", "tag-pill", t)));
+        root.append(tags);
+      }
       const body = el("div", "body");
       const raw = data.body || "";
       if (/<[a-z][\s\S]*>/i.test(raw)) {
