@@ -775,6 +775,12 @@
 
     function fillCard(card, a, h) {
       card.href = "article.html?id=" + a.id;
+      const media = card.querySelector(".art-img, .thumb");
+      if (media && a.cover_url) {
+        media.style.backgroundImage = `url("${a.cover_url}")`;
+        media.style.backgroundSize = "cover";
+        media.style.backgroundPosition = "center";
+      }
       card.querySelector(".card-body").replaceChildren(
         el("span", "label", CAT[a.category][lang()]),
         el(h, null, a.title),
