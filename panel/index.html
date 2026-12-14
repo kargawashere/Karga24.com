@@ -167,6 +167,8 @@
             <button type="button" class="tool" data-action="link" title="Bağlantı ekle">🔗</button>
             <span class="tool-sep"></span>
             <button type="button" class="tool" data-action="media" title="Medya kütüphanesinden ekle">🖼 Medya ekle</button>
+            <button type="button" class="tool" data-action="chart" title="Veri grafiği ekle">📊 Grafik</button>
+            <button type="button" class="tool" data-action="map" title="Harita ekle">📍 Harita</button>
             <span class="tool-sep"></span>
             <button type="button" class="tool" data-cmd="removeFormat" title="Biçimi temizle">⌫</button>
           </div>
@@ -193,6 +195,9 @@
           <div class="actions">
             <label class="btn small">🖼 Görsel yükle
               <input type="file" id="media-img" accept="image/*" hidden>
+            </label>
+            <label class="btn small">📄 PDF / ses yükle
+              <input type="file" id="media-doc" accept="audio/*,application/pdf" hidden>
             </label>
             <label class="btn small">🎬 Video yükle
               <input type="file" id="media-vid" accept="video/*" hidden>
@@ -238,7 +243,7 @@
         <h2 style="font-size:18px;">Medya seç</h2>
         <div style="display:flex; gap:8px; align-items:center;">
           <label class="btn ghost small">Yeni yükle
-            <input type="file" id="picker-upload" accept="image/*,video/*" hidden>
+            <input type="file" id="picker-upload" accept="image/*,video/*,audio/*,application/pdf" hidden>
           </label>
           <button type="button" class="btn ghost small" id="picker-close">Kapat</button>
         </div>
