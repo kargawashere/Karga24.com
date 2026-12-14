@@ -133,6 +133,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .media-body { padding: 12px; display: grid; gap: 8px; }
 .media-body input { border: 1px solid var(--line); background: var(--soft); border-radius: 8px; padding: 7px 9px; font-size: 13px; width: 100%; }
 .media-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.pdf-thumb { height: 100%; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 26px; color: var(--accent); }
+.editor .chart-block, .editor .map-block { background: var(--soft); border: 1px dashed var(--line); border-radius: 12px; padding: 14px; color: var(--dim); font-family: var(--mono); font-size: 12px; margin: 1em 0; }
 .kind { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--dim); }
 
 /* Son dakika */
