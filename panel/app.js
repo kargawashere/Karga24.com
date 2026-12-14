@@ -865,10 +865,10 @@ $("export-btn").addEventListener("click", async () => {
 /* ---------- Oturum ---------- */
 
 sb.auth.onAuthStateChange((_event, session) => {
-  if (session) gate(session);
+  if (session) showApp(session);
   else showLogin();
 });
 
 const { data } = await sb.auth.getSession();
-if (data.session) gate(data.session);
+if (data.session) showApp(data.session);
 else showLogin();
