@@ -1,3 +1,4 @@
+# karga24 worker - site, site haritasi ve RSS
 name = "karga24-seo"
 main = "worker.js"
 compatibility_date = "2024-11-01"
