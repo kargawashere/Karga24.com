@@ -9,8 +9,10 @@
     (function () {
       var q = location.search;
       if (q.indexOf("?/") === 0) {
-        var p = q.slice(2).split("&")[0].replace(/~and~/g, "/");
-        history.replaceState(null, "", "/" + p + location.hash);
+        var parts = q.slice(2).split("&");
+        var p = parts[0].replace(/~and~/g, "/");
+        var rest = parts.slice(1).join("&").replace(/~and~/g, "&");
+        history.replaceState(null, "", "/" + p + (rest ? "?" + rest : "") + location.hash);
       }
     })();
   </script>
@@ -358,6 +360,30 @@
       .aside { position: static; border-left: none; padding-left: 0; }
     }
 
+    .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 48px; }
+    .post-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; transition: background 0.2s; }
+    .post-card:hover { background: var(--soft); }
+    .post-media { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #1b1d1f 0%, #3a3e42 60%, #222426 100%); background-size: cover; background-position: center; }
+    .post-body { padding: 18px; display: flex; flex-direction: column; gap: 6px; text-align: left; flex: 1; }
+    .post-body h3 { font-size: 21px; line-height: 1.3; font-weight: 700; }
+    .post-excerpt { color: var(--dim); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .post-body .meta { margin-top: auto; padding-top: 8px; }
+    @media (max-width: 640px) { .post-grid { grid-template-columns: 1fr; } }
+
+    .hidden { display: none !important; }
+    .progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 30; transition: width 0.1s linear; }
+    .search-form { margin-top: 18px; }
+    .search-form input { width: 100%; max-width: 560px; border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 16px; color: var(--ink); }
+    .share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .share-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); text-decoration: none; font-family: inherit; }
+    .share-btn:hover { background: var(--soft); }
+    .share-btn.more { display: block; margin: 0 auto 48px; }
+    .author-card { margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); }
+    .author-name { font-weight: 700; font-size: 17px; }
+    .author-role { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-top: 4px; }
+    .related { margin-top: 44px; }
+    .related .aside-title { margin-bottom: 14px; }
+
     .view-head { padding: 28px 0 8px; }
     .view-head .label { margin-bottom: 10px; }
     .view-head h1 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 10px; }
@@ -429,6 +455,7 @@
     <div class="ticker-window"><div class="ticker-track" id="ticker-track"></div></div>
   </div>
 
+  <div id="progress" class="progress hidden"></div>
   <header class="top">
     <div class="top-in">
       <a href="/" class="logo" aria-label="karga24"><img src="logo.png" alt="" class="logo-img">karga<span class="num">24</span></a>
@@ -441,6 +468,7 @@
         <a href="/hakkinda" data-nav="hakkinda" data-i18n="navAbout"></a>
       </nav>
       <div class="tools">
+        <a href="/ara" class="theme-btn" aria-label="Ara">🔍</a>
         <button type="button" class="theme-btn" id="theme" aria-label="Tema"></button>
         <div class="lang-switch" id="lang">
           <button type="button" data-lang="tr">TR</button>
@@ -528,6 +556,25 @@
         <article id="article" class="article-main status">Yükleniyor…</article>
         <aside class="aside" id="aside"></aside>
       </div>
+    </section>
+
+    <section class="view" data-view="ara">
+      <div class="view-head">
+        <span class="label">Ara</span>
+        <h1>Arama</h1>
+        <form id="search-form" class="search-form">
+          <input id="search-input" type="search" placeholder="Başlık, özet veya etiket…">
+        </form>
+      </div>
+      <div id="search-results" class="post-grid" style="margin-top: 28px;"></div>
+    </section>
+
+    <section class="view" data-view="etiket">
+      <div class="view-head">
+        <span class="label">Etiket</span>
+        <h1 id="tag-title"></h1>
+      </div>
+      <div id="tag-results" class="post-grid" style="margin-top: 28px;"></div>
     </section>
 
     <section class="view" data-view="yazilar">
@@ -769,12 +816,8 @@
     function showView() {
       const parts = location.pathname.split("/").filter(Boolean);
       let view = parts[0] || "home";
-      if (view === "yazi" && parts[1]) {
-        view = "yazi";
-        window.dispatchEvent(new CustomEvent("routechange", { detail: parts[1] }));
-      } else if (!document.querySelector(`[data-view="${view}"]`)) {
-        view = "home";
-      }
+      if (!document.querySelector(`[data-view="${view}"]`)) view = "home";
+      window.dispatchEvent(new CustomEvent("routechange", { detail: { view, parts } }));
       if (view === "home" && parts[0] !== undefined && parts[0] !== "") {
         history.replaceState(null, "", "/");
       }
@@ -836,6 +879,22 @@
       return e;
     }
 
+    function postCardEl(a) {
+      const card = el("a", "post-card");
+      card.href = "/yazi/" + a.id;
+      const media = el("div", "post-media");
+      if (a.cover_url) media.style.backgroundImage = `url("${a.cover_url}")`;
+      const body = el("div", "post-body");
+      body.append(
+        el("span", "label", CAT[a.category] ? CAT[a.category][lang()] : a.category),
+        el("h3", null, a.title),
+        el("p", "post-excerpt", a.excerpt || ""),
+        el("span", "meta", fmtDate(a.created_at) + " · " + (a.author || "Berkan Yeşilesma"))
+      );
+      card.append(media, body);
+      return card;
+    }
+
     function rowEl(a) {
       const row = el("a", "row");
       row.href = "/yazi/" + a.id;
@@ -883,9 +942,21 @@
         const items = data.filter((a) => a.category === cat);
         if (!items.length) return;
         const view = document.querySelector(`[data-view="${cat}"]`);
-        const list = el("div", "list");
-        list.append(...items.map(rowEl));
-        view.querySelector(".empty").replaceWith(list);
+        const PAGE = 12;
+        let shown = 0;
+        const grid = el("div", "post-grid");
+        const more = el("button", "share-btn more", lang() === "en" ? "Load more" : "Daha fazla yazı");
+        more.type = "button";
+        const showMore = () => {
+          const next = items.slice(shown, shown + PAGE);
+          grid.append(...next.map(postCardEl));
+          shown += next.length;
+          more.classList.toggle("hidden", shown >= items.length);
+        };
+        more.addEventListener("click", showMore);
+        showMore();
+        view.querySelector(".empty").replaceWith(grid);
+        grid.after(more);
       });
     }
 
@@ -968,6 +1039,11 @@
       }
       root.className = "article-main";
       document.title = data.title + " · karga24";
+      setMeta("description", data.meta_description || data.excerpt || "");
+      setMeta("og:title", data.title, true);
+      setMeta("og:description", data.meta_description || data.excerpt || "", true);
+      setMeta("og:image", data.cover_url || "", true);
+      setMeta("og:type", "article", true);
       root.replaceChildren(
         el("span", "label", CAT[data.category] ? CAT[data.category][lang()] : data.category),
         el("h1", null, data.title),
@@ -982,7 +1058,11 @@
       if (data.excerpt) root.append(el("div", "excerpt", data.excerpt));
       if (data.tags && data.tags.length) {
         const tags = el("div", "tags");
-        data.tags.forEach((t) => tags.append(el("span", "tag-pill", t)));
+        data.tags.forEach((t) => {
+          const tagLink = el("a", "tag-pill", t);
+          tagLink.href = "/etiket/" + encodeURIComponent(t);
+          tags.append(tagLink);
+        });
         root.append(tags);
       }
       const body = el("div", "body");
@@ -992,13 +1072,136 @@
       } else {
         raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).forEach((p) => body.append(el("p", null, p)));
       }
-      root.append(body);
+      root.append(body, shareRow(data), authorCard(data));
+      const relatedBox = el("div", "related");
+      root.append(relatedBox);
+      loadRelated(data, relatedBox);
       loadAside(data.id);
     }
 
-    window.addEventListener("routechange", (e) => loadArticle(e.detail));
-    const firstRoute = location.pathname.split("/").filter(Boolean);
-    if (firstRoute[0] === "yazi" && firstRoute[1]) loadArticle(firstRoute[1]);
+    function setMeta(key, content, byProperty) {
+      const attr = byProperty ? "property" : "name";
+      let m = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!m) {
+        m = document.createElement("meta");
+        m.setAttribute(attr, key);
+        document.head.append(m);
+      }
+      m.setAttribute("content", content || "");
+    }
+
+    function setDefaultMeta() {
+      document.title = "karga24 · dış politika ve uluslararası ilişkiler";
+      setMeta("description", "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.");
+    }
+
+    function shareRow(a) {
+      const url = location.origin + "/yazi/" + a.id;
+      const row = el("div", "share");
+      const x = el("a", "share-btn", "X");
+      x.href = "https://twitter.com/intent/tweet?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(a.title);
+      x.target = "_blank";
+      x.rel = "noopener";
+      const wa = el("a", "share-btn", "WhatsApp");
+      wa.href = "https://wa.me/?text=" + encodeURIComponent(a.title + " " + url);
+      wa.target = "_blank";
+      wa.rel = "noopener";
+      const copy = el("button", "share-btn", "Bağlantıyı kopyala");
+      copy.type = "button";
+      copy.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(url);
+        copy.textContent = "Kopyalandı ✓";
+      });
+      row.append(x, wa, copy);
+      return row;
+    }
+
+    function authorCard(a) {
+      const card = el("div", "author-card");
+      card.append(el("div", "author-name", a.author || "Berkan Yeşilesma"), el("div", "author-role", "karga24 kurucusu ve yazarı"));
+      return card;
+    }
+
+    async function loadRelated(a, box) {
+      const { data } = await sb
+        .from("articles")
+        .select("*")
+        .eq("published", true)
+        .eq("category", a.category)
+        .neq("id", a.id)
+        .order("created_at", { ascending: false })
+        .limit(4);
+      if (!data || !data.length) return;
+      box.append(el("div", "aside-title", "İlgili yazılar"));
+      const grid = el("div", "post-grid");
+      grid.append(...data.map(postCardEl));
+      box.append(grid);
+    }
+
+    async function runSearch(q) {
+      const box = document.getElementById("search-results");
+      const term = q.replace(/[,()]/g, " ").trim();
+      if (!term) return box.replaceChildren();
+      box.replaceChildren(el("p", "meta", "Aranıyor…"));
+      const { data } = await sb
+        .from("articles")
+        .select("*")
+        .eq("published", true)
+        .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      box.replaceChildren(...((data || []).length ? data.map(postCardEl) : [el("p", "meta", "Sonuç bulunamadı.")]));
+    }
+
+    async function loadTag(tag) {
+      document.getElementById("tag-title").textContent = "#" + tag;
+      const box = document.getElementById("tag-results");
+      box.replaceChildren(el("p", "meta", "Yükleniyor…"));
+      const { data } = await sb
+        .from("articles")
+        .select("*")
+        .eq("published", true)
+        .contains("tags", [tag])
+        .order("created_at", { ascending: false });
+      box.replaceChildren(...((data || []).length ? data.map(postCardEl) : [el("p", "meta", "Bu etiketle yazı yok.")]));
+    }
+
+    function logPageView() {
+      sb.from("page_views").insert({ path: location.pathname, referrer: document.referrer || null }).then(() => {}, () => {});
+    }
+
+    function route(e) {
+      const view = e.detail.view;
+      const parts = e.detail.parts;
+      logPageView();
+      document.getElementById("progress").classList.toggle("hidden", view !== "yazi");
+      if (view !== "yazi") setDefaultMeta();
+      if (view === "yazi" && parts[1]) loadArticle(parts[1]);
+      if (view === "ara") {
+        const q = new URLSearchParams(location.search).get("q") || "";
+        document.getElementById("search-input").value = q;
+        runSearch(q);
+      }
+      if (view === "etiket" && parts[1]) loadTag(decodeURIComponent(parts[1]));
+    }
+
+    window.addEventListener("routechange", route);
+
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      document.getElementById("progress").style.width = max > 0 ? (h.scrollTop / max * 100) + "%" : "0";
+    });
+
+    document.getElementById("search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("search-input").value.trim();
+      history.pushState(null, "", "/ara" + (q ? "?q=" + encodeURIComponent(q) : ""));
+      showView();
+    });
+
+    const initialParts = location.pathname.split("/").filter(Boolean);
+    route({ detail: { view: initialParts[0] || "home", parts: initialParts } });
   </script>
 </body>
 </html>
