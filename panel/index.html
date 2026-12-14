@@ -58,6 +58,19 @@
           <div class="stat"><span class="mono">Zamanlı</span><b id="stat-scheduled">0</b></div>
         </div>
         <div class="card">
+          <h2>Okunma · son 7 gün</h2>
+          <div class="stats" style="grid-template-columns: 1fr 1fr; margin-bottom: 14px;">
+            <div class="stat"><span class="mono">Toplam görüntüleme</span><b id="views-total">0</b></div>
+            <div class="stat"><span class="mono">Tekil sayfa</span><b id="views-pages">0</b></div>
+          </div>
+          <div id="views-list"></div>
+        </div>
+        <div class="card">
+          <h2>Yedek</h2>
+          <p class="status" style="margin-bottom: 12px;">Tüm yazıları ve medya kayıtlarını tek bir dosya olarak indirir.</p>
+          <button type="button" class="btn" id="export-btn">Verileri indir (JSON)</button>
+        </div>
+        <div class="card">
           <h2>Son düzenlenenler</h2>
           <div id="recent-list"></div>
         </div>
