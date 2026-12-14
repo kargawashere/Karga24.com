@@ -71,10 +71,71 @@ function sanitize(html) {
 
 /* ---------- Giriş ---------- */
 
+let appShown = false;
+let mfaFactorId = null;
+
 function showLogin() {
+  appShown = false;
+  $("mfa-view").classList.add("hidden");
   $("login-view").classList.remove("hidden");
   $("app").classList.add("hidden");
 }
+
+function showMfaView(enroll) {
+  $("login-view").classList.add("hidden");
+  $("app").classList.add("hidden");
+  $("mfa-view").classList.remove("hidden");
+  $("mfa-enroll").classList.toggle("hidden", !enroll);
+  $("mfa-hint").textContent = enroll
+    ? "Kurulumu tamamlamak için uygulamadaki 6 haneli kodu gir."
+    : "Uygulamadaki 6 haneli kodu gir.";
+}
+
+async function startEnroll() {
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "karga24" });
+  if (error) {
+    $("mfa-error").textContent = "Doğrulama kurulamadı: " + error.message;
+    return showMfaView(false);
+  }
+  mfaFactorId = data.id;
+  $("mfa-qr").src = data.totp.qr_code;
+  $("mfa-secret").textContent = data.totp.secret;
+  showMfaView(true);
+}
+
+async function gate(session) {
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.currentLevel === "aal2") {
+    if (!appShown) {
+      appShown = true;
+      $("mfa-view").classList.add("hidden");
+      showApp(session);
+    }
+    return;
+  }
+  const { data: factors } = await sb.auth.mfa.listFactors();
+  const verified = factors && factors.totp ? factors.totp.find((f) => f.status === "verified") : null;
+  if (verified) {
+    mfaFactorId = verified.id;
+    return showMfaView(false);
+  }
+  return startEnroll();
+}
+
+$("mfa-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: mfaFactorId, code: $("mfa-code").value.trim() });
+  if (error) {
+    $("mfa-error").textContent = "Kod hatalı veya süresi dolmuş.";
+    return;
+  }
+  $("mfa-error").textContent = "";
+  $("mfa-code").value = "";
+  const { data: s } = await sb.auth.getSession();
+  if (s.session) gate(s.session);
+});
+
+$("mfa-cancel").addEventListener("click", () => sb.auth.signOut());
 
 async function showApp(session) {
   $("login-view").classList.add("hidden");
@@ -804,10 +865,10 @@ $("export-btn").addEventListener("click", async () => {
 /* ---------- Oturum ---------- */
 
 sb.auth.onAuthStateChange((_event, session) => {
-  if (session) showApp(session);
+  if (session) gate(session);
   else showLogin();
 });
 
 const { data } = await sb.auth.getSession();
-if (data.session) showApp(data.session);
+if (data.session) gate(data.session);
 else showLogin();
