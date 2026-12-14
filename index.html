@@ -384,9 +384,20 @@
     .share-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); text-decoration: none; font-family: inherit; }
     .share-btn:hover { background: var(--soft); }
     .share-btn.more { display: block; margin: 0 auto 48px; }
-    .author-card { margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); }
-    .author-name { font-weight: 700; font-size: 17px; }
+    .author-card { margin-top: 36px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); display: flex; gap: 20px; align-items: center; }
+    .author-photo-wrap { width: 96px; height: 96px; flex-shrink: 0; }
+    .author-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .author-photo-fallback { width: 96px; height: 96px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 28px; letter-spacing: 0.04em; border: 2px solid var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .author-info { min-width: 0; }
+    .author-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    .author-name { font-weight: 800; font-size: 23px; line-height: 1.2; margin-top: 4px; }
     .author-role { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-top: 4px; }
+    .author-bio { color: var(--dim); font-size: 15px; line-height: 1.6; margin-top: 10px; }
+    .author-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--ink); }
+    .author-link:hover { color: var(--accent); }
+    @media (max-width: 560px) {
+      .author-card { flex-direction: column; align-items: flex-start; }
+    }
     .related { margin-top: 44px; }
     .related .aside-title { margin-bottom: 14px; }
 
@@ -1185,8 +1196,33 @@
     }
 
     function authorCard(a) {
-      const card = el("div", "author-card");
-      card.append(el("div", "author-name", a.author || "Berkan Yeşilesma"), el("div", "author-role", "karga24 kurucusu ve yazarı"));
+      const name = a.author || "Berkan Yeşilesma";
+      const card = el("section", "author-card");
+      card.setAttribute("aria-label", "Yazar");
+
+      const photoWrap = el("div", "author-photo-wrap");
+      const photo = el("img", "author-photo");
+      photo.src = "/author.jpg";
+      photo.alt = name;
+      photo.loading = "lazy";
+      photo.addEventListener("error", () => {
+        const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toLocaleUpperCase("tr-TR") || "BY";
+        photoWrap.replaceChildren(el("div", "author-photo-fallback", initials));
+      }, { once: true });
+      photoWrap.append(photo);
+
+      const info = el("div", "author-info");
+      const aboutLink = el("a", "author-link", "Hakkında sayfasına git →");
+      aboutLink.href = "/hakkinda";
+      info.append(
+        el("div", "author-kicker", "Yazar"),
+        el("div", "author-name", name),
+        el("div", "author-role", "karga24 kurucusu ve yazarı"),
+        el("p", "author-bio", "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler yazar. Resmi açıklamaların arkasındaki güç ilişkilerini, diplomasinin sessiz pazarlıklarını ve sahadaki gelişmeleri okunabilir bir dille aktarır."),
+        aboutLink
+      );
+
+      card.append(photoWrap, info);
       return card;
     }
 
