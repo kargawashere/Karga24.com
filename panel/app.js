@@ -112,7 +112,31 @@ document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("cli
 
 /* ---------- Pano ---------- */
 
+async function loadAnalytics() {
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await sb.from("page_views").select("path").gte("created_at", since).limit(20000);
+  if (error) return;
+  $("views-total").textContent = data.length;
+  const counts = {};
+  data.forEach((v) => { counts[v.path] = (counts[v.path] || 0) + 1; });
+  $("views-pages").textContent = Object.keys(counts).length;
+  const list = $("views-list");
+  list.replaceChildren();
+  Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .forEach(([path, n]) => {
+      const match = path.match(/^\/yazi\/(\d+)$/);
+      const article = match ? articles.find((a) => String(a.id) === match[1]) : null;
+      const label = article ? article.title : path;
+      const row = el("div", "history-item");
+      row.append(el("span", null, label), el("span", "mono", n + " görüntüleme"));
+      list.append(row);
+    });
+}
+
 function renderDashboard() {
+  loadAnalytics();
   const count = (s) => articles.filter((a) => statusOf(a) === s).length;
   $("stat-total").textContent = articles.length;
   $("stat-published").textContent = count("published");
@@ -710,6 +734,19 @@ $("news-form").addEventListener("submit", async (e) => {
 
 ["excerpt", "meta-desc"].forEach((id) => $(id).addEventListener("input", refreshDerived));
 $("status-select").addEventListener("change", refreshDerived);
+
+$("export-btn").addEventListener("click", async () => {
+  const [{ data: items }, { data: media }] = await Promise.all([
+    sb.from("articles").select("*"),
+    sb.from("media").select("*")
+  ]);
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), articles: items, media }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "karga24-yedek-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
 
 /* ---------- Oturum ---------- */
 
