@@ -497,7 +497,10 @@ document.querySelector('#toolbar [data-action="media"]').addEventListener("click
 /* ---------- Medya ---------- */
 
 function kindOf(file) {
-  return file.type.startsWith("video") ? "video" : "image";
+  if (file.type.startsWith("video")) return "video";
+  if (file.type.startsWith("audio")) return "audio";
+  if (file.type === "application/pdf") return "pdf";
+  return "image";
 }
 
 async function uploadMedia(file) {
@@ -518,6 +521,19 @@ async function uploadMedia(file) {
 
 function mediaThumb(m) {
   const box = el("div", "media-thumb");
+  if (m.kind === "pdf") {
+    box.append(el("div", "pdf-thumb", "PDF"));
+    return box;
+  }
+  if (m.kind === "audio") {
+    const a = el("audio");
+    a.src = m.url;
+    a.controls = true;
+    a.preload = "metadata";
+    a.style.width = "100%";
+    box.append(a);
+    return box;
+  }
   if (m.kind === "video") {
     const v = el("video");
     v.src = m.url;
@@ -534,12 +550,47 @@ function mediaThumb(m) {
 }
 
 function mediaHtml(m) {
-  const caption = [m.alt, m.credit ? "Fotoğraf: " + m.credit : ""].filter(Boolean).join(" · ") || (m.kind === "video" ? "Video" : "Görsel");
+  const caption = [m.alt, m.credit ? "Fotoğraf: " + m.credit : ""].filter(Boolean).join(" · ");
+  if (m.kind === "pdf") {
+    return `<p><a class="pdf-link" href="${esc(m.url)}" target="_blank" rel="noopener">📄 ${esc(caption || "PDF'i indir")}</a></p>`;
+  }
+  const fallback = { video: "Video", audio: "Ses kaydi", image: "Görsel" }[m.kind] || "Görsel";
   const media = m.kind === "video"
     ? `<video src="${esc(m.url)}" controls preload="metadata"></video>`
-    : `<img src="${esc(m.url)}" alt="${esc(m.alt || "")}">`;
-  return `<figure>${media}<figcaption>${esc(caption)}</figcaption></figure>`;
+    : m.kind === "audio"
+      ? `<audio src="${esc(m.url)}" controls preload="metadata"></audio>`
+      : `<img src="${esc(m.url)}" alt="${esc(m.alt || "")}">`;
+  return `<figure>${media}<figcaption>${esc(caption || fallback)}</figcaption></figure>`;
 }
+
+function chartHtml(title, type, labels, values) {
+  return `<div class="chart-block" data-type="${esc(type)}" data-title="${esc(title)}" data-labels="${esc(labels)}" data-values="${esc(values)}">[Grafik: ${esc(title)}]</div>`;
+}
+
+function mapHtml(points) {
+  return `<div class="map-block" data-points="${esc(JSON.stringify(points))}">[Harita: ${points.length} nokta]</div>`;
+}
+
+document.querySelector('#toolbar [data-action="chart"]').addEventListener("click", () => {
+  saveRange();
+  const title = prompt("Grafik başlığı") || "";
+  const type = (prompt("Grafik türü: bar (çubuk) ya da line (çizgi)", "bar") || "bar").trim().toLowerCase() === "line" ? "line" : "bar";
+  const labels = prompt("Etiketler (virgülle ayır)\nörn: 2022, 2023, 2024") || "";
+  const values = prompt("Değerler (virgülle ayır, sayı)\nörn: 12, 18, 25") || "";
+  if (!labels || !values) return;
+  insertHtml(chartHtml(title, type, labels, values));
+});
+
+document.querySelector('#toolbar [data-action="map"]').addEventListener("click", () => {
+  saveRange();
+  const raw = prompt("Noktalar, her biri ayrı: enlem,boylam,açıklama\nörn: 33.5,36.3,Şam; 31.9,35.2,Kudüs") || "";
+  const points = raw.split(";").map((p) => p.split(",")).filter((p) => p.length >= 2 && !isNaN(parseFloat(p[0])) && !isNaN(parseFloat(p[1])))
+    .map((p) => ({ lat: parseFloat(p[0]), lng: parseFloat(p[1]), label: (p.slice(2).join(",") || "").trim() }));
+  if (!points.length) return setStatus("Geçerli nokta bulunamadı.", true);
+  insertHtml(mapHtml(points));
+});
+
+$("media-doc").addEventListener("change", (e) => handleMediaUpload(e, "media-status"));
 
 async function loadMedia() {
   const { data, error } = await sb.from("media").select("*").order("created_at", { ascending: false });
@@ -617,7 +668,9 @@ $("media-import").addEventListener("click", async () => {
   const missing = files.filter((f) => f.id && !known.has(f.name));
   for (const f of missing) {
     const url = sb.storage.from("media").getPublicUrl(f.name).data.publicUrl;
-    const kind = /\.(mp4|webm|mov|ogg)$/i.test(f.name) ? "video" : "image";
+    const kind = /\.(mp4|webm|mov)$/i.test(f.name) ? "video"
+      : /\.(mp3|wav|m4a|aac|ogg)$/i.test(f.name) ? "audio"
+      : /\.pdf$/i.test(f.name) ? "pdf" : "image";
     await sb.from("media").insert({ url, path: f.name, kind, alt: "", credit: "" });
   }
   setStatus(`${missing.length} dosya içe aktarıldı.`, false, $("media-status"));
