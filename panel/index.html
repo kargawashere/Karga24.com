@@ -33,6 +33,28 @@
     </form>
   </div>
 
+  <div id="mfa-view" class="login hidden">
+    <div class="logo" style="margin-bottom: 18px;"><img src="/logo.png" alt="">karga<span class="num">24</span></div>
+    <h1>İki adımlı doğrulama</h1>
+    <div id="mfa-enroll" class="hidden">
+      <p class="status" style="margin: 12px 0;">Telefonundaki doğrulama uygulamasıyla (Google Authenticator, Microsoft Authenticator vb.) bu QR kodu tara.</p>
+      <img id="mfa-qr" alt="QR kodu" style="width: 200px; height: 200px; display: block; margin: 0 auto 12px;">
+      <p class="mono" style="margin-bottom: 16px; word-break: break-all;">Elle girmek için: <span id="mfa-secret"></span></p>
+    </div>
+    <p class="status" id="mfa-hint" style="margin-bottom: 12px;"></p>
+    <form id="mfa-form">
+      <div class="field">
+        <label for="mfa-code">6 haneli kod</label>
+        <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button type="submit" class="btn">Doğrula</button>
+        <button type="button" class="btn ghost" id="mfa-cancel">Çıkış yap</button>
+        <span class="status error" id="mfa-error"></span>
+      </div>
+    </form>
+  </div>
+
   <div id="app" class="hidden">
     <header class="topbar">
       <div class="logo"><img src="/logo.png" alt="">karga<span class="num">24</span></div>
