@@ -1163,7 +1163,7 @@
     });
 
     setLang(localStorage.getItem("karga24-lang") || "tr");
-    setTheme(localStorage.getItem("karga24-theme") === "dark");
+    setTheme(localStorage.getItem("karga24-theme") !== "light");
     showView();
     setInterval(renderClocks, 30000);
   </script>
