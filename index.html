@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>karga24 · dış politika ve uluslararası ilişkiler</title>
-  <link rel="icon" href="/logo.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <script>
     (function () {
       var q = location.search;
@@ -17,9 +18,38 @@
     })();
   </script>
   <meta name="description" content="Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://karga24.com/">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0f10">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="karga24">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="karga24 · dış politika ve uluslararası ilişkiler">
+  <meta property="og:description" content="Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.">
+  <meta property="og:url" content="https://karga24.com/">
+  <meta property="og:image" content="https://karga24.com/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="karga24 · dış politika ve uluslararası ilişkiler">
+  <meta name="twitter:description" content="Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.">
+  <meta name="twitter:image" content="https://karga24.com/logo.png">
+  <link rel="alternate" type="application/rss+xml" title="karga24 RSS" href="/rss.xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "karga24",
+    "url": "https://karga24.com/",
+    "inLanguage": "tr",
+    "description": "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.",
+    "publisher": { "@type": "Person", "name": "Berkan Yeşilesma" }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://rqoiwebhqpqbkkhmlehf.supabase.co">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #ffffff;
@@ -27,7 +57,7 @@
       --line: #e9eaeb;
       --ink: #111111;
       --dim: #5c5f61;
-      --accent: #d4342b;
+      --accent: #cc3229;
       --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
     }
@@ -50,6 +80,14 @@
     }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; cursor: pointer; }
+    .skip-link {
+      position: absolute; top: -48px; left: 16px; z-index: 100;
+      background: var(--ink); color: var(--bg);
+      padding: 8px 14px; border-radius: 0 0 8px 8px;
+      font-family: var(--mono); font-size: 13px;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 0; }
 
     .infobar {
       border-bottom: 1px solid var(--ink);
@@ -120,6 +158,7 @@
       display: flex;
       align-items: center;
     }
+    body.dark .ticker-label { background: #c6281f; }
     .ticker-window { flex: 1; overflow: hidden; }
     .ticker-track {
       display: inline-flex;
@@ -133,6 +172,19 @@
     @keyframes tick {
       from { transform: translateX(0); }
       to { transform: translateX(-25%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     .logo-img {
       height: 42px;
@@ -165,8 +217,8 @@
     .tools { display: flex; gap: 10px; align-items: center; }
 
     .theme-btn {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 1px solid var(--line);
       background: var(--soft);
@@ -228,10 +280,21 @@
       border-radius: 16px;
       overflow: hidden;
       background: var(--bg);
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s, border-color 0.2s;
       display: block;
     }
     .card:hover { background: var(--soft); }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .card:hover, .cat:hover, .post-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(212, 52, 43, 0.35);
+        box-shadow: 0 12px 28px rgba(17, 17, 17, 0.10);
+      }
+      body.dark .card:hover, body.dark .cat:hover, body.dark .post-card:hover {
+        border-color: rgba(255, 90, 79, 0.45);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      }
+    }
     .card-body { padding: 18px; }
     .label {
       display: inline-block;
@@ -243,14 +306,17 @@
       margin-bottom: 8px;
     }
     .meta { font-size: 13px; color: var(--dim); }
-    .card h2 { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 10px; }
+    .card h1, .card h2 { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 10px; }
     .card h3 { font-size: 19px; line-height: 1.3; margin: 6px 0 6px; font-weight: 700; }
 
     .art-img {
       height: 300px;
       background:
+        linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px),
         radial-gradient(circle at 75% 30%, rgba(212,52,43,0.85) 0 9%, transparent 9.5%),
         linear-gradient(135deg, #1b1d1f 0%, #3a3e42 55%, #222426 100%);
+      background-size: 36px 36px, 36px 36px, auto, auto;
       position: relative;
     }
     .art-img span {
@@ -265,6 +331,7 @@
     }
     .side { display: grid; gap: 16px; }
     .side .card-body { padding: 14px 16px; }
+    .side .card h2 { font-size: 19px; line-height: 1.3; margin: 6px 0; font-weight: 700; }
     .side .thumb {
       height: 120px;
       background: linear-gradient(160deg, #e3e4e5, #c7c9cb);
@@ -280,7 +347,7 @@
       align-items: baseline;
       margin: 48px 0 16px;
     }
-    .section-title h2 { font-size: 22px; letter-spacing: -0.02em; }
+    .section-title h2 { font-size: 22px; letter-spacing: -0.02em; border-left: 3px solid var(--accent); padding-left: 12px; }
     .section-title a { font-size: 14px; font-weight: 600; color: var(--accent); }
 
     .cats {
@@ -296,7 +363,7 @@
       flex-direction: column;
       justify-content: space-between;
       min-height: 130px;
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     }
     .cat:hover { background: var(--soft); }
     .cat .num { font-family: var(--mono); font-size: 12px; color: var(--dim); }
@@ -321,7 +388,7 @@
       letter-spacing: 0.05em;
       color: var(--accent);
     }
-    .row h4 { font-size: 17px; font-weight: 700; line-height: 1.35; }
+    .row h3 { font-size: 17px; font-weight: 700; line-height: 1.35; }
     .row .meta { white-space: nowrap; }
 
     .article-grid {
@@ -337,7 +404,8 @@
     .article-main .meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
     .article-main .excerpt { margin-top: 20px; padding: 16px 18px; border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 12px 12px 0; color: var(--dim); font-size: 17px; }
     .article-main .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-    .article-main .tag-pill { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--dim); }
+    .article-main .tag-pill { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--dim); transition: color 0.15s, border-color 0.15s, background 0.15s; }
+    .article-main .tag-pill:hover, .article-main .tag-pill:focus-visible { color: var(--accent); border-color: var(--accent); background: var(--soft); }
     .article-main .body { margin-top: 32px; font-size: 18px; line-height: 1.75; }
     .article-main .body audio { width: 100%; margin: 1em 0; }
     .article-main .body .pdf-link { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; text-decoration: none; color: var(--ink); font-weight: 600; }
@@ -351,14 +419,16 @@
     .article-main .body blockquote { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; color: var(--dim); font-style: italic; margin: 1.2em 0; }
     .article-main .body ul, .article-main .body ol { padding-left: 1.4em; margin: 0.8em 0 1.2em; }
     .article-main .body a { color: var(--accent); text-decoration: underline; }
+    .article-main .body img, .article-main .body video { max-width: 100%; height: auto; }
     .article-main .body figure { margin: 1.6em 0; }
     .article-main .body figure img, .article-main .body figure video { width: 100%; border-radius: 14px; display: block; background: var(--soft); }
     .article-main .body figcaption { font-size: 14px; color: var(--dim); text-align: center; margin-top: 8px; font-family: var(--mono); }
     .article-main .cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 28px; display: block; background: var(--soft); }
     .aside { position: sticky; top: 96px; padding-left: 32px; border-left: 1px solid var(--line); }
     .aside-title { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
-    .aside-item { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-    .aside-item:hover .aside-t { color: var(--accent); }
+    .aside-item { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; border: 1px solid transparent; border-left: 2px solid transparent; border-bottom-color: var(--line); transition: background 0.15s, border-color 0.15s; }
+    .aside-item:hover, .aside-item:focus-visible { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+    .aside-item:hover .aside-t, .aside-item:focus-visible .aside-t { color: var(--accent); }
     .aside-label { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
     .aside-t { font-weight: 700; font-size: 16px; line-height: 1.35; }
     @media (max-width: 900px) {
@@ -367,24 +437,30 @@
     }
 
     .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 48px; }
-    .post-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; transition: background 0.2s; }
+    .post-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; transition: background 0.2s, transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
     .post-card:hover { background: var(--soft); }
     .post-media { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #1b1d1f 0%, #3a3e42 60%, #222426 100%); background-size: cover; background-position: center; }
+    .cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .post-body { padding: 18px; display: flex; flex-direction: column; gap: 6px; text-align: left; flex: 1; }
-    .post-body h3 { font-size: 21px; line-height: 1.3; font-weight: 700; }
+    .post-body h2, .post-body h3 { font-size: 21px; line-height: 1.3; font-weight: 700; }
     .post-excerpt { color: var(--dim); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .post-body .meta { margin-top: auto; padding-top: 8px; }
-    @media (max-width: 640px) { .post-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .post-grid { grid-template-columns: 1fr; }
+      .article-main .tag-pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; }
+    }
 
     .hidden { display: none !important; }
     .progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 30; transition: width 0.1s linear; }
     .search-form { margin-top: 18px; }
-    .search-form input { width: 100%; max-width: 560px; border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 16px; color: var(--ink); }
+    .search-form input { width: 100%; max-width: 560px; border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 16px; color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s; }
+    .search-form input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(204, 50, 41, 0.16); }
+    body.dark .search-form input:focus-visible { box-shadow: 0 0 0 3px rgba(255, 90, 79, 0.22); }
     .share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
-    .share-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); text-decoration: none; font-family: inherit; }
-    .share-btn:hover { background: var(--soft); }
+    .share-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); text-decoration: none; font-family: inherit; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+    .share-btn:hover, .share-btn:focus-visible { background: var(--soft); border-color: var(--accent); color: var(--accent); }
     .share-btn.more { display: block; margin: 0 auto 48px; }
-    .author-card { margin-top: 36px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); display: flex; gap: 20px; align-items: center; }
+    .author-card { margin-top: 36px; padding: 24px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 20px; background: var(--soft); display: flex; gap: 20px; align-items: center; }
     .author-photo-wrap { width: 96px; height: 96px; flex-shrink: 0; }
     .author-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
     .author-photo-fallback { width: 96px; height: 96px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 28px; letter-spacing: 0.04em; border: 2px solid var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
@@ -444,6 +520,9 @@
     }
     footer .logo { justify-content: center; margin-bottom: 8px; color: var(--ink); }
     footer p { font-size: 14px; margin-top: 4px; }
+    .footer-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 0; }
+    .footer-nav a { color: var(--dim); text-decoration: none; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
+    .footer-nav a:hover { color: var(--accent); }
 
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; }
@@ -451,18 +530,29 @@
       .about { grid-template-columns: 1fr; }
       .about .btn { justify-self: start; }
       nav.menu { display: none; }
-      .card h2 { font-size: 24px; }
+      .card h1, .card h2 { font-size: 24px; }
       .art-img { height: 220px; }
       .view-head h1 { font-size: 30px; }
+      .article-main h1 { font-size: clamp(30px, 7vw, 40px); }
     }
     @media (max-width: 560px) {
       .row { grid-template-columns: 1fr; gap: 6px; }
       .row .meta { white-space: normal; }
       .clocks { justify-content: flex-start; }
+      /* Mobil header: tools tasma duzeltmesi + dil butonlari dokunma hedefi (Tur 20) */
+      .tools { gap: 6px; }
+      .lang-switch button { padding: 11px 10px; min-height: 40px; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main" data-i18n="skipToContent"></a>
+  <noscript>
+    <div style="max-width:720px;margin:40px auto;padding:0 16px;font-family:system-ui,sans-serif;line-height:1.6;">
+      <h1>karga24</h1>
+      <p>Siteyi görüntülemek için JavaScript gerekli. Yazılar, bülten ve veri raporları JavaScript ile yükleniyor; lütfen tarayıcında etkinleştirip yenile.</p>
+    </div>
+  </noscript>
   <div class="infobar">
     <div class="clocks" id="clocks"></div>
   </div>
@@ -475,8 +565,8 @@
   <div id="progress" class="progress hidden"></div>
   <header class="top">
     <div class="top-in">
-      <a href="/" class="logo" aria-label="karga24"><img src="/logo.png" alt="" class="logo-img">karga<span class="num">24</span></a>
-      <nav class="menu">
+      <a href="/" class="logo" aria-label="karga24"><img src="/logo-sm.png" alt="" class="logo-img" width="37" height="42" fetchpriority="high">karga<span class="num">24</span></a>
+      <nav class="menu" id="main-nav" aria-label="Ana navigasyon">
         <a href="/yazilar" data-nav="yazilar" data-i18n="navEssays"></a>
         <a href="/bulten" data-nav="bulten" data-i18n="navBulletin"></a>
         <a href="/veri" data-nav="veri" data-i18n="navData"></a>
@@ -495,19 +585,19 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="view" data-view="home">
       <section class="hero">
-        <a href="/yazilar" class="card">
+        <a href="/yazilar" class="card hidden">
           <div class="art-img"><span data-i18n="featImg"></span></div>
           <div class="card-body">
             <span class="label" data-i18n="featLabel"></span>
-            <h2 data-i18n="featTitle"></h2>
+            <h1 data-i18n="featTitle"></h1>
             <p class="meta" data-i18n="featMeta"></p>
           </div>
         </a>
         <div class="side">
-          <a href="/bulten" class="card">
+          <a href="/bulten" class="card hidden">
             <div class="thumb"></div>
             <div class="card-body">
               <span class="label" data-i18n="s1Label"></span>
@@ -515,7 +605,7 @@
               <p class="meta" data-i18n="s1Meta"></p>
             </div>
           </a>
-          <a href="/veri" class="card">
+          <a href="/veri" class="card hidden">
             <div class="thumb b"></div>
             <div class="card-body">
               <span class="label" data-i18n="s2Label"></span>
@@ -541,7 +631,7 @@
         <h2 data-i18n="latestTitle"></h2>
         <a href="/yazilar" data-i18n="seeAll"></a>
       </div>
-      <section class="list">
+      <section class="list hidden">
         <a href="/yazilar" class="row">
           <span class="tag" data-i18n="l1Tag"></span>
           <h4 data-i18n="l1Title"></h4>
@@ -649,7 +739,12 @@
   </main>
 
   <footer>
-    <div class="logo"><img src="/logo.png" alt="" class="logo-img">karga<span class="num">24</span></div>
+    <div class="logo"><img src="/logo-sm.png" alt="" class="logo-img" width="37" height="42" loading="lazy" decoding="async">karga<span class="num">24</span></div>
+    <nav class="footer-nav" id="footer-nav" aria-label="Alt navigasyon">
+      <a href="/yazilar" data-i18n="navEssays"></a>
+      <a href="/veri" data-i18n="navData"></a>
+      <a href="/hakkinda" data-i18n="navAbout"></a>
+    </nav>
   </footer>
 
   <script>
@@ -668,6 +763,7 @@
         navPodcast: "Podcast",
         navAbout: "Hakkında",
         tickerLabel: "SON DAKİKA",
+        skipToContent: "İçeriğe atla",
         themeLight: "Açık moda geç",
         themeDark: "Koyu moda geç",
         featImg: "Öne çıkan yazı",
@@ -726,6 +822,7 @@
         navPodcast: "Podcast",
         navAbout: "About",
         tickerLabel: "BREAKING",
+        skipToContent: "Skip to content",
         themeLight: "Switch to light mode",
         themeDark: "Switch to dark mode",
         featImg: "Featured essay",
@@ -783,15 +880,23 @@
 
     let currentLang = "tr";
 
+    const clockFormatters = new Map();
+
     function renderClocks() {
+      if (document.hidden) return;
       const locale = currentLang === "tr" ? "tr-TR" : "en-GB";
       const el = document.getElementById("clocks");
+      const now = new Date();
       el.replaceChildren(...cities.map((c) => {
-        const time = new Intl.DateTimeFormat(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: c.tz
-        }).format(new Date());
+        const key = locale + "|" + c.tz;
+        if (!clockFormatters.has(key)) {
+          clockFormatters.set(key, new Intl.DateTimeFormat(locale, {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: c.tz
+          }));
+        }
+        const time = clockFormatters.get(key).format(now);
         const span = document.createElement("span");
         span.className = "clock";
         span.textContent = dict[currentLang][c.key] + " ";
@@ -805,11 +910,17 @@
     function setLang(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
+      document.getElementById("main-nav").setAttribute("aria-label", lang === "en" ? "Main navigation" : "Ana navigasyon");
+      document.getElementById("footer-nav").setAttribute("aria-label", lang === "en" ? "Footer navigation" : "Alt navigasyon");
+      const searchInput = document.getElementById("search-input");
+      searchInput.setAttribute("aria-label", lang === "en" ? "Search by title, excerpt, or tag" : "Başlık, özet veya etiket ara");
+      searchInput.placeholder = lang === "en" ? "Title, excerpt, or tag…" : "Başlık, özet veya etiket…";
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         el.textContent = dict[lang][el.dataset.i18n];
       });
       document.querySelectorAll("#lang button").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === lang);
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
       });
       document.getElementById("lang").dataset.active = lang;
       renderThemeIcon();
@@ -822,6 +933,7 @@
       const btn = document.getElementById("theme");
       btn.textContent = dark ? "🌙" : "☀️";
       btn.setAttribute("aria-label", dark ? dict[currentLang].themeLight : dict[currentLang].themeDark);
+      btn.setAttribute("aria-pressed", String(dark));
     }
 
     function setTheme(dark) {
@@ -874,9 +986,13 @@
   </script>
 
   <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    import { PostgrestClient } from "https://cdn.jsdelivr.net/npm/@supabase/postgrest-js@2.121.0/+esm";
 
-    const sb = createClient("https://rqoiwebhqpqbkkhmlehf.supabase.co", "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo");
+    // Ana site yalniz PostgREST kullaniyor; supabase-js'in auth/storage/realtime agirligini cekmemek icin dogrudan postgrest-js (Tur 26)
+    const SB_KEY = "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo";
+    const sb = new PostgrestClient("https://rqoiwebhqpqbkkhmlehf.supabase.co/rest/v1", {
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
+    });
 
     const CAT = {
       yazilar: { tr: "Makale", en: "Essay" },
@@ -896,15 +1012,29 @@
       return e;
     }
 
-    function postCardEl(a) {
+    function coverImg(a, eager) {
+      const img = el("img", "cover-img");
+      img.src = a.cover_url;
+      // Kart linkinin metni başlığı zaten duyuruyor; görsel tamamlayıcı, tekrarı önle
+      img.alt = "";
+      img.decoding = "async";
+      if (eager) {
+        img.setAttribute("fetchpriority", "high");
+      } else {
+        img.loading = "lazy";
+      }
+      return img;
+    }
+
+    function postCardEl(a, headingTag = "h3") {
       const card = el("a", "post-card");
       card.href = "/yazi/" + a.id;
       const media = el("div", "post-media");
-      if (a.cover_url) media.style.backgroundImage = `url("${a.cover_url}")`;
+      if (a.cover_url) media.append(coverImg(a, false));
       const body = el("div", "post-body");
       body.append(
         el("span", "label", CAT[a.category] ? CAT[a.category][lang()] : a.category),
-        el("h3", null, a.title),
+        el(headingTag, null, a.title),
         el("p", "post-excerpt", a.excerpt || ""),
         el("span", "meta", fmtDate(a.created_at) + " · " + (a.author || "Berkan Yeşilesma"))
       );
@@ -915,17 +1045,16 @@
     function rowEl(a) {
       const row = el("a", "row");
       row.href = "/yazi/" + a.id;
-      row.append(el("span", "tag", CAT[a.category][lang()]), el("h4", null, a.title), el("span", "meta", fmtDate(a.created_at)));
+      row.append(el("span", "tag", CAT[a.category][lang()]), el("h3", null, a.title), el("span", "meta", fmtDate(a.created_at)));
       return row;
     }
 
-    function fillCard(card, a, h) {
+    function fillCard(card, a, h, eager) {
       card.href = "/yazi/" + a.id;
       const media = card.querySelector(".art-img, .thumb");
       if (media && a.cover_url) {
-        media.style.backgroundImage = `url("${a.cover_url}")`;
-        media.style.backgroundSize = "cover";
-        media.style.backgroundPosition = "center";
+        const spans = [...media.querySelectorAll(":scope > span")];
+        media.replaceChildren(coverImg(a, eager), ...spans);
       }
       card.querySelector(".card-body").replaceChildren(
         el("span", "label", CAT[a.category][lang()]),
@@ -937,22 +1066,34 @@
     async function loadPublished() {
       const { data, error } = await sb
         .from("articles")
-        .select("*")
+        .select("id,title,excerpt,category,author,created_at,cover_url,featured")
         .eq("published", true)
         .order("created_at", { ascending: false });
-      if (error || !data || !data.length) return;
+      if (error || !data || !data.length) {
+        const latestBox = document.querySelector('[data-view="home"] .list');
+        if (latestBox) {
+          latestBox.classList.remove("hidden");
+          latestBox.replaceChildren(el("p", "meta", "İçerik yüklenemedi. Lütfen daha sonra tekrar deneyin."));
+        }
+        return;
+      }
 
       const featured = data.find((a) => a.featured) || data[0];
       const rest = data.filter((a) => a !== featured);
 
       const hero = document.querySelector(".hero > a.card");
-      fillCard(hero, featured, "h2");
+      fillCard(hero, featured, "h1", true);
+      hero.classList.remove("hidden");
 
       document.querySelectorAll(".side > a.card").forEach((card, i) => {
-        if (rest[i]) fillCard(card, rest[i], "h3");
+        if (rest[i]) {
+          fillCard(card, rest[i], "h2");
+          card.classList.remove("hidden");
+        }
       });
 
       const latest = document.querySelector('[data-view="home"] .list');
+      latest.classList.remove("hidden");
       latest.replaceChildren(...data.slice(0, 3).map(rowEl));
 
       Object.keys(CAT).forEach((cat) => {
@@ -966,7 +1107,7 @@
         more.type = "button";
         const showMore = () => {
           const next = items.slice(shown, shown + PAGE);
-          grid.append(...next.map(postCardEl));
+          grid.append(...next.map((a) => postCardEl(a, "h2")));
           shown += next.length;
           more.classList.toggle("hidden", shown >= items.length);
         };
@@ -980,9 +1121,10 @@
     loadPublished();
 
     async function loadTicker() {
+      if (document.hidden) return;
       const { data, error } = await sb
         .from("breaking_news")
-        .select("*")
+        .select("source,body_tr,body")
         .eq("active", true)
         .order("created_at", { ascending: false })
         .limit(10);
@@ -1001,7 +1143,9 @@
       });
 
       const track = document.getElementById("ticker-track");
-      track.replaceChildren(...sequence(), ...sequence(), ...sequence(), ...sequence());
+      const groups = [sequence(), sequence(), sequence(), sequence()];
+      groups.slice(1).flat().forEach((node) => node.setAttribute("aria-hidden", "true"));
+      track.replaceChildren(...groups.flat());
       track.style.animationDuration = Math.max(25, data.length * 12) + "s";
       document.getElementById("ticker").hidden = false;
     }
@@ -1009,17 +1153,7 @@
     loadTicker();
     setInterval(loadTicker, 60000);
 
-    function sanitize(html) {
-      const t = document.createElement("template");
-      t.innerHTML = html;
-      t.content.querySelectorAll("script, style, iframe, object, embed, link, meta").forEach((n) => n.remove());
-      t.content.querySelectorAll("*").forEach((node) => {
-        [...node.attributes].forEach((a) => {
-          if (a.name.startsWith("on") || /^\s*javascript:/i.test(a.value)) node.removeAttribute(a.name);
-        });
-      });
-      return t.content;
-    }
+    // Gövde temizliği DOMPurify ile yapılır (bkz. loadArticle); el yapımı sanitize kaldırıldı.
 
     async function loadAside(currentId) {
       const { data } = await sb
@@ -1051,16 +1185,24 @@
         .eq("published", true)
         .maybeSingle();
       if (error || !data) {
+        setDefaultMeta();
         root.textContent = "Yazı bulunamadı.";
         return;
       }
       root.className = "article-main";
       document.title = data.title + " · karga24";
-      setMeta("description", data.meta_description || data.excerpt || "");
+      const desc = data.meta_description || data.excerpt || "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.";
+      setMeta("description", desc);
       setMeta("og:title", data.title, true);
-      setMeta("og:description", data.meta_description || data.excerpt || "", true);
-      setMeta("og:image", data.cover_url || "", true);
+      setMeta("og:description", desc, true);
+      setMeta("og:image", data.cover_url || "https://karga24.com/logo.png", true);
       setMeta("og:type", "article", true);
+      setMeta("og:url", "https://karga24.com/yazi/" + data.id, true);
+      setMeta("twitter:title", data.title);
+      setMeta("twitter:description", desc);
+      setMeta("twitter:image", data.cover_url || "https://karga24.com/logo.png");
+      setCanonical("https://karga24.com/yazi/" + data.id);
+      setArticleJsonLd(data, desc);
       root.replaceChildren(
         el("span", "label", CAT[data.category] ? CAT[data.category][lang()] : data.category),
         el("h1", null, data.title),
@@ -1069,7 +1211,9 @@
       if (data.cover_url) {
         const cover = el("img", "cover");
         cover.src = data.cover_url;
-        cover.alt = "";
+        cover.alt = data.title || "";
+        cover.decoding = "async";
+        cover.setAttribute("fetchpriority", "high");
         root.append(cover);
       }
       if (data.excerpt) root.append(el("div", "excerpt", data.excerpt));
@@ -1085,27 +1229,59 @@
       const body = el("div", "body");
       const raw = data.body || "";
       if (/<[a-z][\s\S]*>/i.test(raw)) {
-        body.append(sanitize(raw));
+        let cleaned = null;
+        try {
+          await loadScript("https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js");
+          if (window.DOMPurify) {
+            cleaned = window.DOMPurify.sanitize(raw, { ADD_ATTR: ["data-type", "data-title", "data-labels", "data-values", "data-points"], FORBID_TAGS: ["form", "base"], FORBID_ATTR: ["style"] });
+          }
+        } catch {
+          cleaned = null;
+        }
+        if (cleaned !== null) {
+          const tpl = document.createElement("template");
+          tpl.innerHTML = cleaned;
+          body.append(tpl.content);
+          // Govde gorselleri: erte yukle + async decode (kapaklar coverImg'de zaten yapiliyor)
+          body.querySelectorAll("img").forEach((img) => {
+            if (!img.hasAttribute("loading")) img.loading = "lazy";
+            if (!img.hasAttribute("decoding")) img.decoding = "async";
+          });
+        } else {
+          // DOMPurify yüklenemezse güvenli yedek: HTML'i çalıştırmadan düz metin paragrafları olarak göster
+          raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).forEach((p) => body.append(el("p", null, p)));
+        }
       } else {
         raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).forEach((p) => body.append(el("p", null, p)));
       }
       root.append(body, shareRow(data), authorCard(data));
-      renderBlocks(body);
+      renderBlocks(body).catch(() => {});
       const relatedBox = el("div", "related");
       root.append(relatedBox);
       loadRelated(data, relatedBox);
       loadAside(data.id);
     }
 
+    const chartInstances = [];
+    const scriptPromises = new Map();
+    window.addEventListener("routechange", () => {
+      chartInstances.forEach((c) => { try { c.destroy(); } catch {} });
+      chartInstances.length = 0;
+    });
+
     function loadScript(src) {
-      return new Promise((resolve, reject) => {
+      if (scriptPromises.has(src)) return scriptPromises.get(src);
+      const promise = new Promise((resolve, reject) => {
         if (document.querySelector(`script[src="${src}"]`)) return resolve();
         const s = document.createElement("script");
         s.src = src;
         s.onload = resolve;
-        s.onerror = reject;
+        s.onerror = (e) => { s.remove(); reject(e); };
         document.head.append(s);
       });
+      scriptPromises.set(src, promise);
+      promise.catch(() => { if (scriptPromises.get(src) === promise) scriptPromises.delete(src); });
+      return promise;
     }
 
     function loadCss(href) {
@@ -1119,42 +1295,61 @@
     async function renderBlocks(root) {
       const charts = root.querySelectorAll(".chart-block");
       if (charts.length) {
-        await loadScript("https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js");
-        charts.forEach((node) => {
-          const canvas = document.createElement("canvas");
-          node.replaceChildren(canvas);
-          new window.Chart(canvas, {
-            type: node.dataset.type || "bar",
-            data: {
-              labels: (node.dataset.labels || "").split(",").map((s) => s.trim()),
-              datasets: [{
-                label: node.dataset.title || "",
-                data: (node.dataset.values || "").split(",").map((v) => Number(v.trim())),
-                backgroundColor: "#d4342b",
-                borderColor: "#d4342b"
-              }]
-            },
-            options: {
-              plugins: {
-                legend: { display: false },
-                title: { display: !!node.dataset.title, text: node.dataset.title || "" }
-              }
+        try {
+          await loadScript("https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js");
+          if (!window.Chart) throw new Error("Chart unavailable");
+          charts.forEach((node) => {
+            try {
+              const canvas = document.createElement("canvas");
+              node.replaceChildren(canvas);
+              chartInstances.push(new window.Chart(canvas, {
+                type: node.dataset.type || "bar",
+                data: {
+                  labels: (node.dataset.labels || "").split(",").map((s) => s.trim()),
+                  datasets: [{
+                    label: node.dataset.title || "",
+                    data: (node.dataset.values || "").split(",").map((v) => Number(v.trim())),
+                    backgroundColor: "#d4342b",
+                    borderColor: "#d4342b"
+                  }]
+                },
+                options: {
+                  plugins: {
+                    legend: { display: false },
+                    title: { display: !!node.dataset.title, text: node.dataset.title || "" }
+                  }
+                }
+              }));
+            } catch {
+              node.replaceChildren();
             }
           });
-        });
+        } catch {
+          charts.forEach((node) => node.replaceChildren());
+        }
       }
 
       const maps = root.querySelectorAll(".map-block");
       if (maps.length) {
-        loadCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
-        await loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
-        maps.forEach((node) => {
-          const points = JSON.parse(node.dataset.points || "[]");
-          const first = points[0] || { lat: 20, lng: 20 };
-          const map = window.L.map(node).setView([first.lat, first.lng], points.length > 1 ? 4 : 6);
-          window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
-          points.forEach((p) => window.L.marker([p.lat, p.lng]).addTo(map).bindPopup(p.label || ""));
-        });
+        try {
+          loadCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+          await loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+          if (!window.L) throw new Error("Leaflet unavailable");
+          maps.forEach((node) => {
+            try {
+              const points = JSON.parse(node.dataset.points || "[]");
+              if (!Array.isArray(points)) return;
+              const first = points[0] || { lat: 20, lng: 20 };
+              const map = window.L.map(node).setView([first.lat, first.lng], points.length > 1 ? 4 : 6);
+              window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+              points.forEach((p) => window.L.marker([p.lat, p.lng]).addTo(map).bindPopup(p.label || ""));
+            } catch {
+              node.replaceChildren();
+            }
+          });
+        } catch {
+          // Leaflet yuklenemezse harita bloklari bos kalir, diger icerik etkilenmez
+        }
       }
     }
 
@@ -1169,9 +1364,69 @@
       m.setAttribute("content", content || "");
     }
 
+    function setCanonical(url) {
+      let link = document.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement("link");
+        link.setAttribute("rel", "canonical");
+        document.head.append(link);
+      }
+      link.setAttribute("href", url);
+    }
+
+    function clearArticleJsonLd() {
+      const old = document.getElementById("article-jsonld");
+      if (old) old.remove();
+    }
+
+    function setArticleJsonLd(data, desc) {
+      clearArticleJsonLd();
+      const url = "https://karga24.com/yazi/" + data.id;
+      const ld = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "mainEntityOfPage": { "@type": "WebPage", "@id": url },
+        "url": url,
+        "headline": data.title,
+        "description": desc,
+        "image": data.cover_url || "https://karga24.com/logo.png",
+        "datePublished": data.created_at,
+        "dateModified": data.updated_at || data.created_at,
+        "inLanguage": "tr",
+        "articleSection": data.category ? (CAT[data.category] ? CAT[data.category][lang()] : data.category) : undefined,
+        "keywords": Array.isArray(data.tags) && data.tags.length ? data.tags.join(", ") : undefined,
+        "author": { "@type": "Person", "name": data.author || "Berkan Yeşilesma" },
+        "publisher": { "@type": "Person", "name": "Berkan Yeşilesma" }
+      };
+      const s = document.createElement("script");
+      s.type = "application/ld+json";
+      s.id = "article-jsonld";
+      s.textContent = JSON.stringify(ld);
+      document.head.append(s);
+    }
+
     function setDefaultMeta() {
-      document.title = "karga24 · dış politika ve uluslararası ilişkiler";
+      clearArticleJsonLd();
+      const section = location.pathname.split("/").filter(Boolean)[0] || "";
+      const sectionLabels = { yazilar: "navEssays", bulten: "navBulletin", veri: "navData", harita: "navMaps", podcast: "navPodcast", hakkinda: "navAbout" };
+      const pageTitle = sectionLabels[section]
+        ? dict[currentLang][sectionLabels[section]] + " · karga24"
+        : section === "ara"
+          ? (lang() === "en" ? "Search · karga24" : "Ara · karga24")
+          : section === "etiket"
+            ? (lang() === "en" ? "Tag · karga24" : "Etiket · karga24")
+            : "karga24 · dış politika ve uluslararası ilişkiler";
+      document.title = pageTitle;
       setMeta("description", "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.");
+      setCanonical("https://karga24.com" + location.pathname);
+      setMeta("og:title", pageTitle, true);
+      setMeta("og:description", "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.", true);
+      setMeta("og:image", "https://karga24.com/logo.png", true);
+      setMeta("og:type", "website", true);
+      setMeta("og:url", "https://karga24.com" + location.pathname, true);
+      setMeta("twitter:title", pageTitle);
+      setMeta("twitter:description", "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler.");
+      setMeta("twitter:image", "https://karga24.com/logo.png");
     }
 
     function shareRow(a) {
@@ -1229,7 +1484,7 @@
     async function loadRelated(a, box) {
       const { data } = await sb
         .from("articles")
-        .select("*")
+        .select("id,title,excerpt,category,author,created_at,cover_url")
         .eq("published", true)
         .eq("category", a.category)
         .neq("id", a.id)
@@ -1249,12 +1504,12 @@
       box.replaceChildren(el("p", "meta", "Aranıyor…"));
       const { data } = await sb
         .from("articles")
-        .select("*")
+        .select("id,title,excerpt,category,author,created_at,cover_url")
         .eq("published", true)
         .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`)
         .order("created_at", { ascending: false })
         .limit(30);
-      box.replaceChildren(...((data || []).length ? data.map(postCardEl) : [el("p", "meta", "Sonuç bulunamadı.")]));
+      box.replaceChildren(...((data || []).length ? data.map((a) => postCardEl(a, "h2")) : [el("p", "meta", "Sonuç bulunamadı.")]));
     }
 
     async function loadTag(tag) {
@@ -1263,11 +1518,11 @@
       box.replaceChildren(el("p", "meta", "Yükleniyor…"));
       const { data } = await sb
         .from("articles")
-        .select("*")
+        .select("id,title,excerpt,category,author,created_at,cover_url")
         .eq("published", true)
         .contains("tags", [tag])
         .order("created_at", { ascending: false });
-      box.replaceChildren(...((data || []).length ? data.map(postCardEl) : [el("p", "meta", "Bu etiketle yazı yok.")]));
+      box.replaceChildren(...((data || []).length ? data.map((a) => postCardEl(a, "h2")) : [el("p", "meta", "Bu etiketle yazı yok.")]));
     }
 
     function logPageView() {
@@ -1291,11 +1546,26 @@
 
     window.addEventListener("routechange", route);
 
-    window.addEventListener("scroll", () => {
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      document.getElementById("progress").style.width = max > 0 ? (h.scrollTop / max * 100) + "%" : "0";
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        renderClocks();
+        loadTicker();
+      }
     });
+
+    let scrollTicking = false;
+    window.addEventListener("scroll", () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        scrollTicking = false;
+        const bar = document.getElementById("progress");
+        if (bar.classList.contains("hidden")) return;
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        bar.style.width = max > 0 ? (h.scrollTop / max * 100) + "%" : "0";
+      });
+    }, { passive: true });
 
     document.getElementById("search-form").addEventListener("submit", (e) => {
       e.preventDefault();

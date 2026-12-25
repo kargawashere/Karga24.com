@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>karga24</title>
+    <link>https://karga24.com/</link>
+    <description>DÄ±ÅŸ politika ve uluslararasÄ± iliÅŸkiler Ã¼zerine raporlar, makaleler ve analizler.</description>
+    <language>tr</language>
+    <lastBuildDate>Thu, 24 Dec 2026 21:46:02 +0000</lastBuildDate>
+    <atom:link href="https://karga24.com/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>aaaa</title>
+      <link>https://karga24.com/yazi/6</link>
+      <guid isPermaLink="true">https://karga24.com/yazi/6</guid>
+      <description>a</description>
+      <category>yazilar</category>
+      <pubDate>Mon, 14 Dec 2026 22:07:03 +0000</pubDate>
+    </item>
+    <item>
+      <title>a</title>
+      <link>https://karga24.com/yazi/5</link>
+      <guid isPermaLink="true">https://karga24.com/yazi/5</guid>
+      <description>aaaaaaaaa</description>
+      <category>yazilar</category>
+      <pubDate>Mon, 14 Dec 2026 17:51:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>aaaaaa</title>
+      <link>https://karga24.com/yazi/4</link>
+      <guid isPermaLink="true">https://karga24.com/yazi/4</guid>
+      <description>bir varmış bir yokmuş ama aslında hiç olmamış</description>
+      <category>veri</category>
+      <pubDate>Sun, 13 Dec 2026 17:30:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>Lets talk about it</title>
+      <link>https://karga24.com/yazi/3</link>
+      <guid isPermaLink="true">https://karga24.com/yazi/3</guid>
+      <description>Deneme 1 2 3</description>
+      <category>bulten</category>
+      <pubDate>Sun, 13 Dec 2026 15:06:14 +0000</pubDate>
+    </item>
+    <item>
+      <title>bla bla blaaaa</title>
+      <link>https://karga24.com/yazi/2</link>
+      <guid isPermaLink="true">https://karga24.com/yazi/2</guid>
+      <description>bayburt sıkıcı</description>
+      <category>yazilar</category>
+      <pubDate>Sat, 12 Dec 2026 23:21:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>bla bla bla</title>
+      <link>https://karga24.com/yazi/1</link>
+      <guid isPermaLink="true">https://karga24.com/yazi/1</guid>
+      <description>bayburt cok sıkıcı</description>
+      <category>yazilar</category>
+      <pubDate>Sat, 12 Dec 2026 23:14:32 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

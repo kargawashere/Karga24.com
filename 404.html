@@ -2,8 +2,24 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <title>karga24</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 24px; display: grid; place-items: center; background: #f6f6f6; color: #111; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { width: min(560px, 100%); padding: clamp(24px, 6vw, 48px); border: 1px solid #e9eaeb; border-radius: 20px; background: #fff; box-shadow: 0 16px 40px rgba(17,17,17,0.08); }
+    p { margin: 0; font-size: clamp(18px, 4vw, 22px); line-height: 1.55; }
+    a { display: inline-flex; min-height: 44px; align-items: center; margin-top: 24px; padding: 0 18px; border-radius: 10px; background: #111; color: #fff; font-weight: 700; text-decoration: none; }
+    a:hover { background: #cc3229; }
+    a:focus-visible { outline: 2px solid #cc3229; outline-offset: 3px; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0e0f10; color: #eee; }
+      main { border-color: #2a2c2e; background: #17181a; box-shadow: 0 16px 40px rgba(0,0,0,0.28); }
+      a { background: #eee; color: #111; }
+    }
+  </style>
   <script>
     (function () {
       var l = window.location;
@@ -13,5 +29,10 @@
     })();
   </script>
 </head>
-<body></body>
+<body>
+  <main>
+    <p>karga24 · Sayfaya ulaşılamadı.</p>
+    <a href="/">Ana sayfaya git</a>
+  </main>
+</body>
 </html>
