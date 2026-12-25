@@ -555,6 +555,22 @@
     .stream-end { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-bottom: 8px; }
     @media (prefers-reduced-motion: reduce) { .stream-item { opacity: 1; transform: none; transition: none; } }
     @media (max-width: 560px) { .stream { padding-left: 20px; } .stream-item::before { left: -21px; } .stream-title { font-size: 20px; } }
+    /* Tur 75: araçlar sayfası, tarayıcıda çalışan OSINT yardımcıları */
+    .tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 28px 0 56px; }
+    .tool-card { padding: 24px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 20px; background-color: var(--soft); background-image: linear-gradient(rgba(127,127,127,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,127,127,0.07) 1px, transparent 1px); background-size: 36px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .tool-title { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .tool-desc { color: var(--dim); font-size: 14px; line-height: 1.55; margin-top: -6px; }
+    .tool-field { display: flex; flex-direction: column; gap: 6px; }
+    .tool-label { font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: 0.04em; }
+    .tool-input { font: inherit; font-size: 16px; min-height: 44px; width: 100%; padding: 8px 14px; border: 1px solid var(--field-line, var(--line)); border-radius: 12px; background: var(--bg); color: var(--ink); }
+    .tool-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(204,50,41,0.16); }
+    .tool-out { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 24px; }
+    .tool-result { font-size: 15px; font-weight: 600; }
+    .tool-hint { font-size: 14px; color: var(--dim); }
+    .tool-hash { font-family: var(--mono); font-size: 13px; word-break: break-all; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; max-width: 100%; }
+    .tool-link { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; transition: color 0.15s, border-color 0.15s; }
+    .tool-link:hover, .tool-link:focus-visible { color: var(--accent); border-color: var(--accent); }
+    @media (max-width: 720px) { .tools-grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) {
       .author-card { flex-direction: column; align-items: flex-start; }
     }
@@ -871,6 +887,15 @@
       <div class="author-view-hero" id="author-hero"></div>
       <div class="stream" id="author-stream" aria-live="polite"><p class="meta" data-i18n="emptyText"></p></div>
     </section>
+
+    <section class="view" data-view="araclar">
+      <div class="view-head">
+        <span class="label" data-i18n="navTools"></span>
+        <h1 data-i18n="araclarT"></h1>
+        <p data-i18n="araclarD"></p>
+      </div>
+      <div class="tools-grid" id="tools-grid"></div>
+    </section>
   </main>
 
   <footer>
@@ -878,6 +903,7 @@
     <nav class="footer-nav" id="footer-nav" aria-label="Alt navigasyon">
       <a href="/yazilar" data-i18n="navEssays"></a>
       <a href="/veri" data-i18n="navData"></a>
+      <a href="/araclar" data-i18n="navTools"></a>
       <a href="/hakkinda" data-i18n="navAbout"></a>
     </nav>
   </footer>
@@ -898,6 +924,9 @@
         navPodcast: "Podcast",
         navAbout: "Hakkında",
         navAuthor: "Yazar",
+        navTools: "Araçlar",
+        araclarT: "Dış politika araçları",
+        araclarD: "Tarayıcınızda çalışan OSINT yardımcıları. Girdiğiniz veri bu sayfadan dışarı çıkmaz.",
         authorViewT: "Yazılar akışı",
         authorViewD: "Tüm yazılar, en yenisinden eskisine doğru bir zaman çizgisinde.",
         tickerLabel: "SON DAKİKA",
@@ -960,6 +989,9 @@
         navPodcast: "Podcast",
         navAbout: "About",
         navAuthor: "Author",
+        navTools: "Tools",
+        araclarT: "Foreign policy toolkit",
+        araclarD: "OSINT helpers that run in your browser. Nothing you enter leaves this page.",
         authorViewT: "Writing stream",
         authorViewD: "Every piece, newest first, along a timeline.",
         tickerLabel: "BREAKING",
@@ -1614,7 +1646,7 @@
     function setDefaultMeta() {
       clearArticleJsonLd();
       const section = location.pathname.split("/").filter(Boolean)[0] || "";
-      const sectionLabels = { yazilar: "navEssays", bulten: "navBulletin", veri: "navData", harita: "navMaps", podcast: "navPodcast", hakkinda: "navAbout", yazar: "navAuthor" };
+      const sectionLabels = { yazilar: "navEssays", bulten: "navBulletin", veri: "navData", harita: "navMaps", podcast: "navPodcast", hakkinda: "navAbout", yazar: "navAuthor", araclar: "navTools" };
       const pageTitle = sectionLabels[section]
         ? dict[currentLang][sectionLabels[section]] + " · karga24"
         : section === "ara"
@@ -1820,6 +1852,135 @@
       history.pushState(null, "", "/ara" + (q ? "?q=" + encodeURIComponent(q) : ""));
       showView();
     });
+
+    function toolCard(title, desc, nodes) {
+      const card = el("section", "tool-card");
+      const body = el("div", "tool-body");
+      body.append(...nodes);
+      card.append(el("h2", "tool-title", title), el("p", "tool-desc", desc), body);
+      return card;
+    }
+
+    function toolField(label, type, placeholder) {
+      const wrap = el("label", "tool-field");
+      const input = el("input", "tool-input");
+      input.type = type;
+      input.placeholder = placeholder;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      wrap.append(el("span", "tool-label", label), input);
+      return { wrap, input };
+    }
+
+    function toolOut() {
+      const out = el("div", "tool-out");
+      out.setAttribute("aria-live", "polite");
+      return out;
+    }
+
+    function toolLink(label, href) {
+      const a = el("a", "tool-link", label + " →");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      return a;
+    }
+
+    function toDMS(v, pos, neg) {
+      const a = Math.abs(v);
+      const d = Math.floor(a);
+      const mf = (a - d) * 60;
+      const mi = Math.floor(mf);
+      const s = ((mf - mi) * 60).toFixed(1);
+      return `${d}°${String(mi).padStart(2, "0")}′${s}″${v >= 0 ? pos : neg}`;
+    }
+
+    function buildCoords() {
+      const f = toolField("Enlem, boylam (ondalık)", "text", "41.0082, 28.9784");
+      const out = toolOut();
+      f.input.addEventListener("input", () => {
+        const m = f.input.value.trim().match(/^(-?\d{1,2}(?:\.\d+)?)[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+        if (!m) return out.replaceChildren(el("p", "tool-hint", "Örnek: 41.0082, 28.9784"));
+        const lat = Number(m[1]);
+        const lon = Number(m[2]);
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return out.replaceChildren(el("p", "tool-hint", "Aralık dışı: enlem ±90, boylam ±180"));
+        out.replaceChildren(
+          el("p", "tool-result", `${toDMS(lat, "N", "S")}  ${toDMS(lon, "E", "W")}`),
+          toolLink("Haritada aç", `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=8/${lat}/${lon}`)
+        );
+      });
+      return [f.wrap, out];
+    }
+
+    function buildArchive() {
+      const f = toolField("Bağlantı (URL)", "url", "https://...");
+      const out = toolOut();
+      f.input.addEventListener("input", () => {
+        let u;
+        try {
+          u = new URL(f.input.value.trim());
+        } catch {
+          return out.replaceChildren(el("p", "tool-hint", "Tam bir adres girin (https://...)"));
+        }
+        out.replaceChildren(
+          toolLink("Wayback Machine", "https://web.archive.org/web/*/" + u.href),
+          toolLink("archive.ph", "https://archive.ph/newest/" + u.href)
+        );
+      });
+      return [f.wrap, out];
+    }
+
+    function buildHash() {
+      const wrap = el("label", "tool-field");
+      const input = el("input", "tool-input");
+      input.type = "file";
+      wrap.append(el("span", "tool-label", "Dosya seçin (yerelde işlenir)"), input);
+      const out = toolOut();
+      input.addEventListener("change", async () => {
+        const file = input.files[0];
+        if (!file) return;
+        out.replaceChildren(el("p", "tool-hint", "Hesaplanıyor…"));
+        const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+        const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        out.replaceChildren(
+          el("span", "tool-label", "SHA-256"),
+          el("code", "tool-hash", hex),
+          el("p", "tool-hint", `${file.name} · ${(file.size / 1024).toFixed(1)} KB`)
+        );
+      });
+      return [wrap, out];
+    }
+
+    function buildDork() {
+      const site = toolField("Site (ör. gov.tr)", "text", "example.com");
+      const type = toolField("Dosya türü (ör. pdf)", "text", "pdf");
+      const term = toolField("Anahtar kelime", "text", "savunma ihracat");
+      const out = toolOut();
+      const update = () => {
+        const parts = [];
+        const s = site.input.value.trim().replace(/[^\w.-]/g, "");
+        const t = type.input.value.trim().replace(/\W/g, "");
+        const k = term.input.value.trim().replace(/"/g, "");
+        if (s) parts.push("site:" + s);
+        if (t) parts.push("filetype:" + t);
+        if (k) parts.push(k.includes(" ") ? `"${k}"` : k);
+        if (!parts.length) return out.replaceChildren(el("p", "tool-hint", "En az bir alan doldurun"));
+        const q = parts.join(" ");
+        out.replaceChildren(el("code", "tool-hash", q), toolLink("Google'da ara", "https://www.google.com/search?q=" + encodeURIComponent(q)));
+      };
+      [site, type, term].forEach((f) => f.input.addEventListener("input", update));
+      return [site.wrap, type.wrap, term.wrap, out];
+    }
+
+    const toolsGrid = document.getElementById("tools-grid");
+    if (toolsGrid) {
+      toolsGrid.append(
+        toolCard("Koordinat dönüştürücü", "Ondalık koordinatı DMS biçimine çevirir ve haritada açar.", buildCoords()),
+        toolCard("Arşiv bağlantısı", "Bir adresin arşivlenmiş kopyalarını Wayback Machine ve archive.ph üzerinde bulur.", buildArchive()),
+        toolCard("Dosya özeti (SHA-256)", "Bir belgenin bütünlüğünü karşılaştırmak için özet değerini hesaplar. Dosya cihazınızdan çıkmaz.", buildHash()),
+        toolCard("Arama oluşturucu", "Site, dosya türü ve anahtar kelimeyle gelişmiş Google sorgusu üretir.", buildDork())
+      );
+    }
 
     const initialParts = location.pathname.split("/").filter(Boolean);
     route({ detail: { view: initialParts[0] || "home", parts: initialParts } });
