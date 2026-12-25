@@ -571,6 +571,14 @@
     .tool-link { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; transition: color 0.15s, border-color 0.15s; }
     .tool-link:hover, .tool-link:focus-visible { color: var(--accent); border-color: var(--accent); }
     @media (max-width: 720px) { .tools-grid { grid-template-columns: 1fr; } }
+    /* Tur 80: hero/header cilası: cam etkili sticky başlık, hero giriş animasyonu, yan kart görsel hover */
+    header.top { background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); }
+    @keyframes heroIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .hero > a.card { animation: heroIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .side > a.card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .side > a.card:hover, .side > a.card:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,0.14); }
+    .side .thumb .cover-img { transition: transform 0.5s ease; }
+    .side > a.card:hover .cover-img, .side > a.card:focus-visible .cover-img { transform: scale(1.04); }
     @media (max-width: 560px) {
       .author-card { flex-direction: column; align-items: flex-start; }
     }
