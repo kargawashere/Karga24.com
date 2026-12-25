@@ -678,11 +678,27 @@ function kindOf(file) {
   return "image";
 }
 
+const ALLOWED_MEDIA = {
+  "image/jpeg": ["jpg", "jpeg"],
+  "image/png": ["png"],
+  "image/webp": ["webp"],
+  "image/gif": ["gif"],
+  "video/mp4": ["mp4"],
+  "video/webm": ["webm"],
+  "audio/mpeg": ["mp3"],
+  "audio/mp4": ["m4a"],
+  "audio/ogg": ["ogg"],
+  "audio/wav": ["wav"],
+  "application/pdf": ["pdf"]
+};
+
 async function uploadMedia(file) {
   if (file.size > MAX_FILE) throw new Error("Dosya 50 MB'den büyük.");
-  const ext = (file.name.split(".").pop() || "bin").toLowerCase();
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const allowedExts = ALLOWED_MEDIA[file.type];
+  if (!allowedExts || !allowedExts.includes(ext)) throw new Error("Bu dosya türüne izin verilmiyor (yalnız görsel, video, ses ve PDF).");
   const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await sb.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "3600" });
+  const { error } = await sb.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) throw error;
   const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
   const { data, error: insertError } = await sb
