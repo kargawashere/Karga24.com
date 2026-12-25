@@ -1980,13 +1980,31 @@
       return [site.wrap, type.wrap, term.wrap, out];
     }
 
+    function buildDomain() {
+      const f = toolField("Alan adı (ör. example.com)", "text", "example.com");
+      const out = toolOut();
+      f.input.addEventListener("input", () => {
+        const d = f.input.value.trim().toLowerCase();
+        if (!d) return out.replaceChildren();
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return out.replaceChildren(el("p", "tool-hint", "Yalnız harf, rakam, nokta ve tire kullanın; en az bir nokta içermeli (ör. example.com)"));
+        out.replaceChildren(
+          toolLink("WHOIS", "https://who.is/whois/" + d),
+          toolLink("DNS geçmişi", "https://securitytrails.com/domain/" + d + "/dns"),
+          toolLink("Sertifika şeffaflığı (crt.sh)", "https://crt.sh/?q=" + d),
+          toolLink("Shodan (hostname)", "https://www.shodan.io/search?query=hostname:" + d)
+        );
+      });
+      return [f.wrap, out];
+    }
+
     const toolsGrid = document.getElementById("tools-grid");
     if (toolsGrid) {
       toolsGrid.append(
         toolCard("Koordinat dönüştürücü", "Ondalık koordinatı DMS biçimine çevirir ve haritada açar.", buildCoords()),
         toolCard("Arşiv bağlantısı", "Bir adresin arşivlenmiş kopyalarını Wayback Machine ve archive.ph üzerinde bulur.", buildArchive()),
         toolCard("Dosya özeti (SHA-256)", "Bir belgenin bütünlüğünü karşılaştırmak için özet değerini hesaplar. Dosya cihazınızdan çıkmaz.", buildHash()),
-        toolCard("Arama oluşturucu", "Site, dosya türü ve anahtar kelimeyle gelişmiş Google sorgusu üretir.", buildDork())
+        toolCard("Arama oluşturucu", "Site, dosya türü ve anahtar kelimeyle gelişmiş Google sorgusu üretir.", buildDork()),
+        toolCard("Alan adı bağlantıları", "Bir alan adı için WHOIS, DNS geçmişi, sertifika şeffaflığı ve Shodan aramalarına tek tıkla bağlantı üretir. Sorgular tarayıcıda yalnızca bağlantı olarak açılır.", buildDomain())
       );
     }
 
