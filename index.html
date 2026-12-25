@@ -678,7 +678,9 @@
       .cats { grid-template-columns: repeat(2, 1fr); }
       .about { grid-template-columns: 1fr; }
       .about .btn { justify-self: start; }
-      nav.menu { display: none; }
+      .top-in { flex-wrap: wrap; row-gap: 8px; }
+      nav.menu { order: 3; flex: 0 0 100%; margin-left: 0; padding: 0 0 6px; scrollbar-width: none; }
+      nav.menu a { padding: 8px 12px; font-size: 14px; }
       .card h1, .card h2 { font-size: 24px; }
       .art-img { height: 220px; }
       .view-head h1 { font-size: 30px; }
@@ -728,8 +730,8 @@
         <a href="/ara" class="theme-btn" aria-label="Ara">🔍</a>
         <button type="button" class="theme-btn" id="theme" aria-label="Tema"></button>
         <div class="lang-switch" id="lang">
-          <button type="button" data-lang="tr">TR</button>
-          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="tr" aria-label="Türkçe (TR)">TR</button>
+          <button type="button" data-lang="en" aria-label="English (EN)">EN</button>
         </div>
       </div>
     </div>
@@ -934,7 +936,7 @@
         navAuthor: "Yazar",
         navTools: "Araçlar",
         araclarT: "Dış politika araçları",
-        araclarD: "Tarayıcınızda çalışan OSINT yardımcıları. Girdiğiniz veri bu sayfadan dışarı çıkmaz.",
+        araclarD: "OSINT yardımcıları. Dosya özeti tamamen tarayıcınızda hesaplanır; diğer araçlar yalnızca bağlantı üretir, bağlantıya tıkladığınızda girdiğiniz değer ilgili siteye gider.",
         authorViewT: "Yazılar akışı",
         authorViewD: "Tüm yazılar, en yenisinden eskisine doğru bir zaman çizgisinde.",
         tickerLabel: "SON DAKİKA",
@@ -999,7 +1001,7 @@
         navAuthor: "Author",
         navTools: "Tools",
         araclarT: "Foreign policy toolkit",
-        araclarD: "OSINT helpers that run in your browser. Nothing you enter leaves this page.",
+        araclarD: "OSINT helpers. The file digest runs entirely in your browser; the other tools only build links, and the value you enter goes to the target site only when you click one.",
         authorViewT: "Writing stream",
         authorViewD: "Every piece, newest first, along a timeline.",
         tickerLabel: "BREAKING",
@@ -1113,7 +1115,7 @@
       const dark = document.body.classList.contains("dark");
       const btn = document.getElementById("theme");
       btn.textContent = dark ? "🌙" : "☀️";
-      btn.setAttribute("aria-label", dark ? dict[currentLang].themeLight : dict[currentLang].themeDark);
+      btn.setAttribute("aria-label", currentLang === "en" ? "Theme" : "Tema");
       btn.setAttribute("aria-pressed", String(dark));
     }
 
@@ -1226,7 +1228,7 @@
     function rowEl(a) {
       const row = el("a", "row");
       row.href = "/yazi/" + a.id;
-      row.append(el("span", "tag", CAT[a.category][lang()]), el("h3", null, a.title), el("span", "meta", fmtDate(a.created_at)));
+      row.append(el("span", "tag", CAT[a.category] ? CAT[a.category][lang()] : a.category), el("h3", null, a.title), el("span", "meta", fmtDate(a.created_at)));
       return row;
     }
 
@@ -1238,7 +1240,7 @@
         media.replaceChildren(coverImg(a, eager), ...spans);
       }
       card.querySelector(".card-body").replaceChildren(
-        el("span", "label", CAT[a.category][lang()]),
+        el("span", "label", CAT[a.category] ? CAT[a.category][lang()] : a.category),
         el(h, null, a.title),
         el("p", "meta", fmtDate(a.created_at))
       );
@@ -1492,6 +1494,7 @@
           body.querySelectorAll("img").forEach((img) => {
             if (!img.hasAttribute("loading")) img.loading = "lazy";
             if (!img.hasAttribute("decoding")) img.decoding = "async";
+            if (!img.hasAttribute("alt")) img.alt = "";
           });
         } else {
           // DOMPurify yüklenemezse güvenli yedek: HTML'i çalıştırmadan düz metin paragrafları olarak göster
@@ -1788,13 +1791,14 @@
       const term = q.replace(/[,()]/g, " ").trim();
       if (!term) return box.replaceChildren();
       box.replaceChildren(el("p", "meta", "Aranıyor…"));
-      const { data } = await sb
+      const { data, error } = await sb
         .from("articles")
         .select("id,title,excerpt,category,author,created_at,cover_url")
         .eq("published", true)
         .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`)
         .order("created_at", { ascending: false })
         .limit(30);
+      if (error) return box.replaceChildren(el("p", "meta", (lang() === "en" ? "Search failed: " : "Arama yapılamadı: ") + error.message));
       box.replaceChildren(...((data || []).length ? data.map((a) => postCardEl(a, "h2")) : [el("p", "meta", "Sonuç bulunamadı.")]));
     }
 
@@ -1802,12 +1806,13 @@
       document.getElementById("tag-title").textContent = "#" + tag;
       const box = document.getElementById("tag-results");
       box.replaceChildren(el("p", "meta", "Yükleniyor…"));
-      const { data } = await sb
+      const { data, error } = await sb
         .from("articles")
         .select("id,title,excerpt,category,author,created_at,cover_url")
         .eq("published", true)
         .contains("tags", [tag])
         .order("created_at", { ascending: false });
+      if (error) return box.replaceChildren(el("p", "meta", (lang() === "en" ? "Could not load tag: " : "Etiket yüklenemedi: ") + error.message));
       box.replaceChildren(...((data || []).length ? data.map((a) => postCardEl(a, "h2")) : [el("p", "meta", "Bu etiketle yazı yok.")]));
     }
 
