@@ -1,4 +1,4 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
 
 const SUPABASE_URL = "https://rqoiwebhqpqbkkhmlehf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_QtYIxL9HRhCnqII-bqEk5A_GlK2hrvo";
@@ -27,6 +27,7 @@ let filter = "all";
 let savedRange = null;
 let dirty = false;
 let pickerCallback = null;
+let modalTrigger = null;
 
 /* ---------- Yardımcılar ---------- */
 
@@ -47,6 +48,65 @@ function setStatus(text, isError = false, node = $("status")) {
   if (!isError && text) setTimeout(() => { if (node.textContent === text) node.textContent = ""; }, 2500);
 }
 
+function openModal(modal) {
+  modalTrigger = document.activeElement;
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+  const focusTarget = modal.querySelector("button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex='-1'])");
+  if (focusTarget) focusTarget.focus();
+}
+
+function closeModal(modal) {
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden", "true");
+  if (modalTrigger && typeof modalTrigger.focus === "function") modalTrigger.focus();
+}
+
+/* Native confirm/prompt yerine erisilebilir dialoglar (Tur 18): promise doner, Escape=vazgec */
+let confirmResolve = null;
+let promptResolve = null;
+
+function askConfirm(message, confirmText = "Onayla") {
+  $("confirm-message").textContent = message;
+  $("confirm-ok").textContent = confirmText;
+  openModal($("confirm-dialog"));
+  return new Promise((resolve) => { confirmResolve = resolve; });
+}
+
+function settleConfirm(value) {
+  if (!confirmResolve) return;
+  const resolve = confirmResolve;
+  confirmResolve = null;
+  closeModal($("confirm-dialog"));
+  resolve(value);
+}
+
+function askPrompt(label, initial = "") {
+  $("prompt-label").textContent = label;
+  const input = $("prompt-input");
+  input.value = initial;
+  openModal($("prompt-dialog"));
+  input.focus();
+  input.select();
+  return new Promise((resolve) => { promptResolve = resolve; });
+}
+
+function settlePrompt(value) {
+  if (!promptResolve) return;
+  const resolve = promptResolve;
+  promptResolve = null;
+  closeModal($("prompt-dialog"));
+  resolve(value);
+}
+
+$("confirm-cancel").addEventListener("click", () => settleConfirm(false));
+$("confirm-ok").addEventListener("click", () => settleConfirm(true));
+$("prompt-cancel").addEventListener("click", () => settlePrompt(null));
+$("prompt-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  settlePrompt($("prompt-input").value);
+});
+
 function toLocalInput(iso) {
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, "0");
@@ -57,15 +117,28 @@ function statusOf(a) {
   return a.status || (a.published ? "published" : "draft");
 }
 
-function sanitize(html) {
+const PURIFY_ATTR = ["data-type", "data-title", "data-labels", "data-values", "data-points"];
+
+function sanitizeHtml(html) {
+  const s = html || "";
+  if (window.DOMPurify) {
+    return window.DOMPurify.sanitize(s, { ADD_ATTR: PURIFY_ATTR, FORBID_TAGS: ["form", "base"], FORBID_ATTR: ["style"] });
+  }
+  // DOMPurify yuklenemezse eski temel temizlige dus (asagidaki sanitize yedegiyle ayni mantik)
   const t = document.createElement("template");
-  t.innerHTML = html;
-  t.content.querySelectorAll("script, style, iframe, object, embed, link, meta").forEach((n) => n.remove());
+  t.innerHTML = s;
+  t.content.querySelectorAll("script, style, iframe, object, embed, link, meta, form, base").forEach((n) => n.remove());
   t.content.querySelectorAll("*").forEach((node) => {
     [...node.attributes].forEach((a) => {
-      if (a.name.startsWith("on") || /^\s*javascript:/i.test(a.value)) node.removeAttribute(a.name);
+      if (a.name.startsWith("on") || /^\s*javascript:/i.test(a.value) || a.name === "style") node.removeAttribute(a.name);
     });
   });
+  return t.innerHTML;
+}
+
+function sanitize(html) {
+  const t = document.createElement("template");
+  t.innerHTML = sanitizeHtml(html);
   return t.content;
 }
 
@@ -162,14 +235,30 @@ $("logout").addEventListener("click", () => sb.auth.signOut());
 /* ---------- Sekmeler ---------- */
 
 function showTab(name) {
-  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tabs button").forEach((b) => {
+    const active = b.dataset.tab === name;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
+  });
   ["dashboard", "articles", "media", "news"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
   if (name === "dashboard") renderDashboard();
   if (name === "media") loadMedia();
   if (name === "news") loadNews();
 }
 
-document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelectorAll(".tabs button").forEach((b, index, tabs) => {
+  b.addEventListener("click", () => showTab(b.dataset.tab));
+  b.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    let next;
+    if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
+    else next = (index + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    showTab(tabs[next].dataset.tab);
+  });
+});
 
 /* ---------- Pano ---------- */
 
@@ -210,9 +299,10 @@ function renderDashboard() {
     .sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at))
     .slice(0, 8)
     .forEach((a) => {
-      const row = el("div", "recent-item");
-      const info = el("div");
-      info.append(el("h3", null, a.title || "(başlıksız)"), el("span", "mono", STATUS_LABELS[statusOf(a)] + " · " + (CATEGORY_LABELS[a.category] || "")));
+      const row = el("button", "recent-item");
+      row.type = "button";
+      const info = el("span");
+      info.append(el("span", "recent-title", a.title || "(başlıksız)"), el("span", "mono", STATUS_LABELS[statusOf(a)] + " · " + (CATEGORY_LABELS[a.category] || "")));
       row.append(info, el("span", "mono", new Date(a.updated_at || a.created_at).toLocaleDateString("tr-TR")));
       row.addEventListener("click", () => {
         showTab("articles");
@@ -230,6 +320,7 @@ function buildFilters() {
   [["all", "Tümü"], ...Object.entries(CATEGORY_LABELS)].forEach(([key, label]) => {
     const b = el("button", "chip" + (filter === key ? " active" : ""), label);
     b.type = "button";
+    b.setAttribute("aria-pressed", String(filter === key));
     b.addEventListener("click", () => {
       filter = key;
       buildFilters();
@@ -261,10 +352,10 @@ function renderList() {
     const btn = el("button", "art" + (a.id === currentId ? " active" : ""));
     btn.type = "button";
     const pillClass = st === "published" ? " on" : st === "review" ? " review" : st === "scheduled" ? " sched" : "";
-    const row = el("div", "row");
+    const row = el("span", "row");
     row.append(el("span", "pill" + pillClass, STATUS_LABELS[st]), el("span", "mono", (CATEGORY_LABELS[a.category] || "") + " · " + new Date(a.created_at).toLocaleDateString("tr-TR")));
     if (a.featured) row.append(el("span", "pill on", "öne çıkan"));
-    btn.append(el("h4", null, a.title || "(başlıksız)"), row);
+    btn.append(el("span", "art-title", a.title || "(başlıksız)"), row);
     btn.addEventListener("click", () => openArticle(a));
     list.append(btn);
   });
@@ -311,7 +402,7 @@ function fillForm(x) {
   $("featured").checked = !!x.featured;
   $("tags").value = (x.tags || []).join(", ");
   $("meta-desc").value = x.meta_description || "";
-  editor.innerHTML = x.body || "";
+  editor.innerHTML = sanitizeHtml(x.body || "");
   setCover(x.cover_url);
   refreshDerived();
 }
@@ -330,7 +421,7 @@ function buildPayload() {
     author: $("author").value.trim() || AUTHOR,
     tags: $("tags").value.split(",").map((t) => t.trim()).filter(Boolean),
     meta_description: $("meta-desc").value.trim(),
-    body: editor.innerHTML,
+    body: sanitizeHtml(editor.innerHTML),
     cover_url: coverUrl,
     updated_at: new Date().toISOString()
   };
@@ -398,7 +489,7 @@ $("save-btn").addEventListener("click", saveArticle);
 
 $("delete-btn").addEventListener("click", async () => {
   if (!currentId) return;
-  if (!confirm("Bu yazı ve tüm sürümleri kalıcı olarak silinsin mi?")) return;
+  if (!(await askConfirm("Bu yazı ve tüm sürümleri kalıcı olarak silinsin mi?", "Sil"))) return;
   const { error } = await sb.from("articles").delete().eq("id", currentId);
   if (error) return setStatus("Silinemedi: " + error.message, true);
   localStorage.removeItem("karga24-draft-" + currentId);
@@ -412,14 +503,14 @@ setInterval(() => {
   $("draft-info").textContent = "Taslak yerel olarak kaydedildi · " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
 }, 4000);
 
-function restoreDraftIfNewer(a) {
+async function restoreDraftIfNewer(a) {
   const key = "karga24-draft-" + a.id;
   const raw = localStorage.getItem(key);
   if (!raw) return;
   const draft = JSON.parse(raw);
   const serverTime = Date.parse(a.updated_at || a.created_at);
   if (draft.savedAt <= serverTime) return localStorage.removeItem(key);
-  if (!confirm("Bu yazı için kaydedilmemiş bir taslak var. Geri yüklensin mi?")) return;
+  if (!(await askConfirm("Bu yazı için kaydedilmemiş bir taslak var. Geri yüklensin mi?", "Geri yükle"))) return;
   fillForm(draft.payload);
   setDirty(true);
 }
@@ -442,7 +533,7 @@ async function loadVersions(id) {
     btn.addEventListener("click", () => {
       $("title").value = v.title || "";
       $("excerpt").value = v.excerpt || "";
-      editor.innerHTML = v.body || "";
+      editor.innerHTML = sanitizeHtml(v.body || "");
       setDirty(true);
       refreshDerived();
       setStatus("Sürüm yüklendi. Kalıcı olması için Kaydet'e bas.");
@@ -470,19 +561,42 @@ $("preview-btn").addEventListener("click", () => {
   const content = el("div", "editor");
   content.append(sanitize(editor.innerHTML));
   body.append(content);
-  $("preview").classList.remove("hidden");
+  openModal($("preview"));
 });
 
-$("preview-close").addEventListener("click", () => $("preview").classList.add("hidden"));
+$("preview-close").addEventListener("click", () => closeModal($("preview")));
 
-$("focus-btn").addEventListener("click", () => document.body.classList.toggle("focus-mode"));
+$("focus-btn").addEventListener("click", () => {
+  const on = document.body.classList.toggle("focus-mode");
+  $("focus-btn").setAttribute("aria-pressed", String(on));
+});
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     document.body.classList.remove("focus-mode");
-    $("preview").classList.add("hidden");
-    $("picker").classList.add("hidden");
+    $("focus-btn").setAttribute("aria-pressed", "false");
+    if (!$("preview").classList.contains("hidden")) closeModal($("preview"));
+    if (!$("picker").classList.contains("hidden")) closeModal($("picker"));
+    if (!$("confirm-dialog").classList.contains("hidden")) settleConfirm(false);
+    if (!$("prompt-dialog").classList.contains("hidden")) settlePrompt(null);
   }
+
+  const openModalEl = document.querySelector(".modal:not(.hidden)");
+  if (openModalEl && e.key === "Tab") {
+    const focusable = [...openModalEl.querySelectorAll("button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex='-1'])")].filter((el) => el.offsetParent !== null);
+    if (focusable.length) {
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
     e.preventDefault();
     if (!$("app").classList.contains("hidden")) saveArticle();
@@ -541,9 +655,9 @@ document.querySelectorAll("#toolbar [data-block]").forEach((btn) => {
   });
 });
 
-document.querySelector('#toolbar [data-action="link"]').addEventListener("click", () => {
+document.querySelector('#toolbar [data-action="link"]').addEventListener("click", async () => {
   saveRange();
-  const url = prompt("Bağlantı adresi (https://...)");
+  const url = await askPrompt("Bağlantı adresi (https://...)");
   if (!url) return;
   editor.focus();
   restoreRange();
@@ -632,19 +746,25 @@ function mapHtml(points) {
   return `<div class="map-block" data-points="${esc(JSON.stringify(points))}">[Harita: ${points.length} nokta]</div>`;
 }
 
-document.querySelector('#toolbar [data-action="chart"]').addEventListener("click", () => {
+document.querySelector('#toolbar [data-action="chart"]').addEventListener("click", async () => {
   saveRange();
-  const title = prompt("Grafik başlığı") || "";
-  const type = (prompt("Grafik türü: bar (çubuk) ya da line (çizgi)", "bar") || "bar").trim().toLowerCase() === "line" ? "line" : "bar";
-  const labels = prompt("Etiketler (virgülle ayır)\nörn: 2022, 2023, 2024") || "";
-  const values = prompt("Değerler (virgülle ayır, sayı)\nörn: 12, 18, 25") || "";
+  const title = await askPrompt("Grafik başlığı");
+  if (title === null) return;
+  const typeRaw = await askPrompt("Grafik türü: bar (çubuk) ya da line (çizgi)", "bar");
+  if (typeRaw === null) return;
+  const type = typeRaw.trim().toLowerCase() === "line" ? "line" : "bar";
+  const labels = await askPrompt("Etiketler (virgülle ayır) — örn: 2022, 2023, 2024");
+  if (labels === null) return;
+  const values = await askPrompt("Değerler (virgülle ayır, sayı) — örn: 12, 18, 25");
+  if (values === null) return;
   if (!labels || !values) return;
   insertHtml(chartHtml(title, type, labels, values));
 });
 
-document.querySelector('#toolbar [data-action="map"]').addEventListener("click", () => {
+document.querySelector('#toolbar [data-action="map"]').addEventListener("click", async () => {
   saveRange();
-  const raw = prompt("Noktalar, her biri ayrı: enlem,boylam,açıklama\nörn: 33.5,36.3,Şam; 31.9,35.2,Kudüs") || "";
+  const raw = await askPrompt("Noktalar, her biri ayrı: enlem,boylam,açıklama — örn: 33.5,36.3,Şam; 31.9,35.2,Kudüs");
+  if (raw === null) return;
   const points = raw.split(";").map((p) => p.split(",")).filter((p) => p.length >= 2 && !isNaN(parseFloat(p[0])) && !isNaN(parseFloat(p[1])))
     .map((p) => ({ lat: parseFloat(p[0]), lng: parseFloat(p[1]), label: (p.slice(2).join(",") || "").trim() }));
   if (!points.length) return setStatus("Geçerli nokta bulunamadı.", true);
@@ -672,25 +792,31 @@ function renderMediaGrid(items) {
     const kind = el("span", "kind", m.kind === "video" ? "video" : "görsel");
     const alt = el("input");
     alt.placeholder = "Açıklama (alt metin)";
+    alt.setAttribute("aria-label", "Alternatif metin");
     alt.value = m.alt || "";
     const credit = el("input");
     credit.placeholder = "Fotoğraf kredisi / kaynak";
+    credit.setAttribute("aria-label", "Açıklama (fotoğraf kredisi / kaynak)");
     credit.value = m.credit || "";
 
     const actions = el("div", "media-actions");
+    const fileName = ((m.path || m.url || "dosya").split("/").pop()) || "dosya";
     const save = el("button", "btn ghost small", "Kaydet");
     save.type = "button";
+    save.setAttribute("aria-label", "Kaydet: " + fileName);
     save.addEventListener("click", async () => {
       const { error } = await sb.from("media").update({ alt: alt.value.trim(), credit: credit.value.trim() }).eq("id", m.id);
       setStatus(error ? "Hata: " + error.message : "Kaydedildi ✓", !!error, $("media-status"));
     });
     const copy = el("button", "btn ghost small", "Bağlantıyı kopyala");
     copy.type = "button";
+    copy.setAttribute("aria-label", "Bağlantıyı kopyala: " + fileName);
     copy.addEventListener("click", () => navigator.clipboard.writeText(m.url));
     const del = el("button", "btn danger small", "Sil");
     del.type = "button";
+    del.setAttribute("aria-label", "Sil: " + fileName);
     del.addEventListener("click", async () => {
-      if (!confirm("Bu dosya kalıcı olarak silinsin mi? Yazılarda kullanıldıysa görünmez olur.")) return;
+      if (!(await askConfirm("Bu dosya kalıcı olarak silinsin mi? Yazılarda kullanıldıysa görünmez olur.", "Sil"))) return;
       await sb.storage.from("media").remove([m.path]);
       const { error } = await sb.from("media").delete().eq("id", m.id);
       if (error) return setStatus("Silinemedi: " + error.message, true, $("media-status"));
@@ -762,7 +888,7 @@ $("cover-remove").addEventListener("click", () => {
 
 function openPicker(onPick) {
   pickerCallback = onPick;
-  $("picker").classList.remove("hidden");
+  openModal($("picker"));
   renderPicker();
 }
 
@@ -775,7 +901,7 @@ async function renderPicker() {
     b.type = "button";
     b.append(mediaThumb(m), el("span", null, m.alt || m.path));
     b.addEventListener("click", () => {
-      $("picker").classList.add("hidden");
+      closeModal($("picker"));
       if (pickerCallback) pickerCallback(m);
     });
     grid.append(b);
@@ -813,6 +939,7 @@ async function loadNews() {
     const actions = el("div", "row-actions");
     const toggle = el("button", "btn ghost", n.active ? "Gizle" : "Göster");
     toggle.type = "button";
+    toggle.setAttribute("aria-label", (n.active ? "Gizle: " : "Göster: ") + (n.source || "son dakika"));
     toggle.addEventListener("click", async () => {
       const { error } = await sb.from("breaking_news").update({ active: !n.active }).eq("id", n.id);
       if (error) return setStatus("Hata: " + error.message, true, $("news-status"));
@@ -820,8 +947,9 @@ async function loadNews() {
     });
     const del = el("button", "btn danger", "Sil");
     del.type = "button";
+    del.setAttribute("aria-label", "Sil: " + (n.source || "son dakika"));
     del.addEventListener("click", async () => {
-      if (!confirm("Bu son dakika silinsin mi?")) return;
+      if (!(await askConfirm("Bu son dakika silinsin mi?", "Sil"))) return;
       const { error } = await sb.from("breaking_news").delete().eq("id", n.id);
       if (error) return setStatus("Silinemedi: " + error.message, true, $("news-status"));
       loadNews();
