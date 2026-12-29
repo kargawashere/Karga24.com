@@ -65,6 +65,7 @@
         <button type="button" id="tab-button-articles" role="tab" data-tab="articles" class="active" aria-selected="true" aria-controls="tab-articles">Yazılar</button>
         <button type="button" id="tab-button-media" role="tab" data-tab="media" aria-selected="false" aria-controls="tab-media">Medya</button>
         <button type="button" id="tab-button-news" role="tab" data-tab="news" aria-selected="false" aria-controls="tab-news">Son dakika</button>
+        <button type="button" id="tab-button-map" role="tab" data-tab="map" aria-selected="false" aria-controls="tab-map">Harita</button>
       </nav>
       <div class="top-right">
         <span class="mono" id="who"></span>
@@ -260,6 +261,57 @@
         <div class="card"><div id="news-list"></div></div>
       </div>
     </section>
+
+    <section id="tab-map" class="hidden" role="tabpanel" aria-labelledby="tab-button-map">
+      <div class="news">
+        <div class="card">
+          <h2>Harita kaydı</h2>
+          <form id="map-form">
+            <div class="field">
+              <label for="map-kind">Tür</label>
+              <select id="map-kind">
+                <option value="marker">Nokta (koordinat)</option>
+                <option value="region">Bölge (GeoJSON geometri)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="map-name">Ad</label>
+              <input id="map-name" type="text" required placeholder="örn. Hama">
+            </div>
+            <div class="field">
+              <label for="map-faction">Taraf / kategori</label>
+              <input id="map-faction" type="text" placeholder="örn. Hükümet, Muhalefet, Tatbikat">
+            </div>
+            <div class="field">
+              <label for="map-color">Renk</label>
+              <input id="map-color" type="color" value="#cc3229">
+            </div>
+            <div class="field" id="map-coord-fields">
+              <label for="map-lat">Enlem</label>
+              <input id="map-lat" type="number" step="any" min="-90" max="90" placeholder="35.1">
+              <label for="map-lng">Boylam</label>
+              <input id="map-lng" type="number" step="any" min="-180" max="180" placeholder="36.7">
+            </div>
+            <div class="field" id="map-geom-field" hidden>
+              <label for="map-geometry">GeoJSON geometri (Polygon veya MultiPolygon)</label>
+              <textarea id="map-geometry" rows="5" placeholder='{"type":"Polygon","coordinates":[[[36,35],[37,35],[37,36],[36,35]]]}'></textarea>
+            </div>
+            <div class="field">
+              <label for="map-desc">Kısa açıklama</label>
+              <input id="map-desc" type="text" maxlength="280">
+            </div>
+            <label class="switch" style="margin-bottom:14px;">
+              <input type="checkbox" id="map-published" checked> Yayında
+            </label>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button type="submit" class="btn">Ekle</button>
+              <span class="status" id="map-status" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+        <div class="card"><div id="map-list"></div></div>
+      </div>
+    </section>
   </div>
 
   <div id="picker" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="picker-title">
@@ -313,6 +365,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js"></script>
-  <script type="module" src="/panel/app.js"></script>
+  <script type="module" src="/panel/app.js?v=2"></script>
 </body>
 </html>
