@@ -1267,7 +1267,6 @@
     const bgMusic = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     let musicOn = localStorage.getItem("karga24-music") !== "off";
-    let onHome = true;
     bgMusic.volume = 0.35;
 
     function renderMusicBtn() {
@@ -1277,7 +1276,7 @@
     }
 
     function playMusic() {
-      if (!musicOn || !onHome) return;
+      if (!musicOn) return;
       bgMusic.play().catch(() => {});
     }
 
@@ -1289,21 +1288,12 @@
       else bgMusic.pause();
     }
 
-    function syncMusic(view) {
-      onHome = view === "home";
-      if (onHome) playMusic();
-      else bgMusic.pause();
-    }
-
     musicBtn.addEventListener("click", () => setMusic(!musicOn));
-    window.addEventListener("routechange", (e) => syncMusic(e.detail.view));
-
-    const firstPart = location.pathname.split("/").filter(Boolean)[0];
-    syncMusic(!firstPart || !document.querySelector(`[data-view="${firstPart}"]`) ? "home" : firstPart);
     renderMusicBtn();
+    playMusic();
 
     const onFirstGesture = () => {
-      if (musicOn && onHome && bgMusic.paused) playMusic();
+      if (musicOn && bgMusic.paused) playMusic();
     };
     ["pointerdown", "mousedown", "click", "keydown", "touchstart", "scroll", "wheel"].forEach((evt) => {
       window.addEventListener(evt, onFirstGesture, { passive: true });
@@ -1314,7 +1304,7 @@
     });
     bgMusic.addEventListener("canplay", onFirstGesture);
     setInterval(() => {
-      if (musicOn && onHome && bgMusic.paused) playMusic();
+      if (musicOn && bgMusic.paused) playMusic();
     }, 1500);
   </script>
 
