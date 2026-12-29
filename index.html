@@ -246,6 +246,17 @@
     }
     .theme-btn:hover { transform: rotate(-12deg); }
 
+    @keyframes music-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(204,50,41,0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(204,50,41,0); }
+      100% { box-shadow: 0 0 0 0 rgba(204,50,41,0); }
+    }
+    #music-btn.needs-tap { animation: music-pulse 1.8s ease-out infinite; }
+    @media (prefers-reduced-motion: reduce) { #music-btn.needs-tap { animation: none; } }
+
+    html.theme-fade body,
+    html.theme-fade body * { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease, box-shadow 0.3s ease !important; }
+
     .lang-switch {
       position: relative;
       display: inline-grid;
@@ -1216,7 +1227,13 @@
       btn.setAttribute("aria-pressed", String(dark));
     }
 
-    function setTheme(dark) {
+    let themeFadeTimer = null;
+    function setTheme(dark, animate) {
+      if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("theme-fade");
+        clearTimeout(themeFadeTimer);
+        themeFadeTimer = setTimeout(() => document.documentElement.classList.remove("theme-fade"), 350);
+      }
       document.body.classList.toggle("dark", dark);
       localStorage.setItem("karga24-theme", dark ? "dark" : "light");
       renderThemeIcon();
@@ -1244,7 +1261,7 @@
     });
 
     document.getElementById("theme").addEventListener("click", () => {
-      setTheme(!document.body.classList.contains("dark"));
+      setTheme(!document.body.classList.contains("dark"), true);
     });
 
     window.addEventListener("popstate", showView);
@@ -1267,12 +1284,13 @@
     const bgMusic = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     let musicOn = localStorage.getItem("karga24-music") !== "off";
-    bgMusic.volume = 0.35;
+    bgMusic.volume = 0.25;
 
     function renderMusicBtn() {
       musicBtn.textContent = musicOn ? "🎵" : "🔇";
       musicBtn.setAttribute("aria-pressed", String(musicOn));
       musicBtn.setAttribute("aria-label", musicOn ? "Müziği kapat" : "Müziği aç");
+      musicBtn.classList.toggle("needs-tap", musicOn && bgMusic.paused);
     }
 
     function playMusic() {
@@ -1289,6 +1307,8 @@
     }
 
     musicBtn.addEventListener("click", () => setMusic(!musicOn));
+    bgMusic.addEventListener("play", renderMusicBtn);
+    bgMusic.addEventListener("pause", renderMusicBtn);
     renderMusicBtn();
     playMusic();
 
