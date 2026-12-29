@@ -211,11 +211,23 @@ $("mfa-form").addEventListener("submit", async (e) => {
 $("mfa-cancel").addEventListener("click", () => sb.auth.signOut());
 
 async function showApp(session) {
+  if (!$("app").classList.contains("hidden")) return;
   $("login-view").classList.add("hidden");
   $("app").classList.remove("hidden");
   $("who").textContent = session.user.email;
   await loadArticles();
-  if (currentId === null) newArticle();
+  if (currentId === null) {
+    newArticle();
+    restoreNewDraft();
+  }
+}
+
+async function restoreNewDraft() {
+  const raw = localStorage.getItem("karga24-draft-new");
+  if (!raw) return;
+  if (!(await askConfirm("Kaydedilmemiş bir yeni yazı taslağı var. Geri yüklensin mi?", "Geri yükle"))) return;
+  fillForm(JSON.parse(raw).payload);
+  setDirty(true);
 }
 
 $("login-form").addEventListener("submit", async (e) => {
@@ -240,10 +252,11 @@ function showTab(name) {
     b.classList.toggle("active", active);
     b.setAttribute("aria-selected", String(active));
   });
-  ["dashboard", "articles", "media", "news"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
+  ["dashboard", "articles", "media", "news", "map"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
   if (name === "dashboard") renderDashboard();
   if (name === "media") loadMedia();
   if (name === "news") loadNews();
+  if (name === "map") loadMapAdmin();
 }
 
 document.querySelectorAll(".tabs button").forEach((b, index, tabs) => {
@@ -988,6 +1001,100 @@ $("news-form").addEventListener("submit", async (e) => {
   $("news-active").checked = true;
   setStatus("Eklendi ✓", false, $("news-status"));
   loadNews();
+});
+
+/* ---------- Harita ---------- */
+
+const MAP_GEOM_TYPES = ["Polygon", "MultiPolygon"];
+
+function syncMapKindFields() {
+  const region = $("map-kind").value === "region";
+  $("map-coord-fields").style.display = region ? "none" : "";
+  $("map-geom-field").style.display = region ? "" : "none";
+}
+
+function parseMapGeometry(raw) {
+  let g;
+  try {
+    g = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!g || !MAP_GEOM_TYPES.includes(g.type) || !Array.isArray(g.coordinates)) return null;
+  return g;
+}
+
+async function loadMapAdmin() {
+  const { data, error } = await sb.from("map_features").select("*").order("created_at", { ascending: true });
+  const list = $("map-list");
+  list.replaceChildren();
+  if (error) return setStatus("Yüklenemedi: " + error.message, true, $("map-status"));
+  data.forEach((f) => {
+    const row = el("div", "item");
+    const info = el("div");
+    const where = f.kind === "region" ? "bölge" : f.lat + ", " + f.lng;
+    info.append(
+      el("h3", null, f.name + " · " + (f.faction || "—")),
+      document.createElement("br"),
+      el("span", "pill" + (f.published ? " on" : ""), (f.published ? "yayında" : "gizli") + " · " + where)
+    );
+    const actions = el("div", "row-actions");
+    const toggle = el("button", "btn ghost", f.published ? "Gizle" : "Göster");
+    toggle.type = "button";
+    toggle.setAttribute("aria-label", (f.published ? "Gizle: " : "Göster: ") + f.name);
+    toggle.addEventListener("click", async () => {
+      const { error } = await sb.from("map_features").update({ published: !f.published }).eq("id", f.id);
+      if (error) return setStatus("Hata: " + error.message, true, $("map-status"));
+      loadMapAdmin();
+    });
+    const del = el("button", "btn danger", "Sil");
+    del.type = "button";
+    del.setAttribute("aria-label", "Sil: " + f.name);
+    del.addEventListener("click", async () => {
+      if (!(await askConfirm("Bu harita kaydı silinsin mi?", "Sil"))) return;
+      const { error } = await sb.from("map_features").delete().eq("id", f.id);
+      if (error) return setStatus("Silinemedi: " + error.message, true, $("map-status"));
+      loadMapAdmin();
+    });
+    actions.append(toggle, del);
+    row.append(info, actions);
+    list.append(row);
+  });
+}
+
+$("map-kind").addEventListener("change", syncMapKindFields);
+syncMapKindFields();
+
+$("map-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const kind = $("map-kind").value;
+  const payload = {
+    name: $("map-name").value.trim(),
+    kind,
+    faction: $("map-faction").value.trim() || null,
+    color: $("map-color").value,
+    description: $("map-desc").value.trim() || null,
+    published: $("map-published").checked,
+    lat: null,
+    lng: null,
+    geometry: null
+  };
+  if (kind === "marker") {
+    payload.lat = parseFloat($("map-lat").value);
+    payload.lng = parseFloat($("map-lng").value);
+    if (!Number.isFinite(payload.lat) || !Number.isFinite(payload.lng)) return setStatus("Enlem ve boylam girin.", true, $("map-status"));
+    if (Math.abs(payload.lat) > 90 || Math.abs(payload.lng) > 180) return setStatus("Koordinat aralık dışında.", true, $("map-status"));
+  } else {
+    payload.geometry = parseMapGeometry($("map-geometry").value.trim());
+    if (!payload.geometry) return setStatus("Geçerli bir Polygon veya MultiPolygon GeoJSON girin.", true, $("map-status"));
+  }
+  const { error } = await sb.from("map_features").insert(payload);
+  if (error) return setStatus("Eklenemedi: " + error.message, true, $("map-status"));
+  e.target.reset();
+  $("map-published").checked = true;
+  syncMapKindFields();
+  setStatus("Eklendi ✓", false, $("map-status"));
+  loadMapAdmin();
 });
 
 ["excerpt", "meta-desc"].forEach((id) => $(id).addEventListener("input", refreshDerived));
