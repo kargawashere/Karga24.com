@@ -977,7 +977,7 @@
     <p class="footer-copy" data-i18n="footerCopy"></p>
   </footer>
 
-  <audio id="bg-music" src="/audio/ambience.mp3?v=1" loop preload="none"></audio>
+  <audio id="bg-music" src="/audio/ambience.mp3?v=1" loop preload="auto"></audio>
 
   <script>
     const dict = {
@@ -1305,9 +1305,17 @@
     const onFirstGesture = () => {
       if (musicOn && onHome && bgMusic.paused) playMusic();
     };
-    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+    ["pointerdown", "mousedown", "click", "keydown", "touchstart", "scroll", "wheel"].forEach((evt) => {
       window.addEventListener(evt, onFirstGesture, { passive: true });
     });
+    window.addEventListener("pageshow", onFirstGesture);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) onFirstGesture();
+    });
+    bgMusic.addEventListener("canplay", onFirstGesture);
+    setInterval(() => {
+      if (musicOn && onHome && bgMusic.paused) playMusic();
+    }, 1500);
   </script>
 
   <script type="module">
