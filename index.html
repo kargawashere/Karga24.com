@@ -723,7 +723,9 @@
     @media (max-width: 560px) {
       .row { grid-template-columns: 1fr; gap: 6px; }
       .row .meta { white-space: normal; }
-      .clocks { justify-content: flex-start; }
+      .clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 10px 16px; font-size: 11px; }
+      .clock { display: flex; justify-content: space-between; }
+      .clock b { margin-left: 0; }
       /* Mobil header: tools tasma duzeltmesi + dil butonlari dokunma hedefi (Tur 20) */
       .tools { gap: 6px; }
       .lang-switch button { padding: 11px 10px; min-height: 40px; }
