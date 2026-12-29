@@ -531,10 +531,15 @@
 
     .hidden { display: none !important; }
     .progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 30; transition: width 0.1s linear; }
-    .search-form { margin-top: 18px; }
-    .search-form input { width: 100%; max-width: 560px; border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 16px; color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s; }
+    .search-form { margin-top: 18px; position: relative; max-width: 560px; }
+    .search-form input { width: 100%; border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 12px 44px 12px 14px; font-size: 16px; color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s; }
     .search-form input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(204, 50, 41, 0.16); }
     body.dark .search-form input:focus-visible { box-shadow: 0 0 0 3px rgba(255, 90, 79, 0.22); }
+    .search-kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); min-width: 24px; height: 24px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--dim); font-family: var(--mono); font-size: 12px; line-height: 1; pointer-events: none; }
+    .search-form input:focus ~ .search-kbd { opacity: 0; }
+    @media (max-width: 640px) { .search-kbd { display: none; } .search-form input { padding-right: 14px; } }
+    #search-results > .meta.search-count { font-family: var(--sans); color: var(--ink); font-weight: 600; }
+    #search-results > .meta.search-empty { color: var(--dim); }
     .share-wrap { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
     .share { display: flex; flex-wrap: wrap; gap: 8px; }
     .share-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); text-decoration: none; font-family: inherit; transition: background 0.15s, border-color 0.15s, color 0.15s; }
@@ -878,10 +883,11 @@
 
     <section class="view" data-view="ara">
       <div class="view-head">
-        <span class="label">Ara</span>
-        <h1>Arama</h1>
-        <form id="search-form" class="search-form">
-          <input id="search-input" type="search" placeholder="Başlık, özet veya etiket…">
+        <span class="label" data-i18n="araLabel"></span>
+        <h1 data-i18n="araTitle"></h1>
+        <form id="search-form" class="search-form" role="search">
+          <input id="search-input" type="search" placeholder="Başlık, özet veya etiket…" aria-keyshortcuts="/" autocomplete="off">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
         </form>
       </div>
       <div id="search-results" class="post-grid" style="margin-top: 28px;"></div>
@@ -1015,6 +1021,9 @@
         navAbout: "Hakkında",
         navAuthor: "Yazar",
         navTools: "Araçlar",
+        araLabel: "Ara",
+        araTitle: "Arama",
+        searchHint: "/ ile ara",
         mapListT: "Kayıtlar",
         araclarT: "Dış politika araçları",
         araclarD: "OSINT yardımcıları. Dosya özeti tamamen tarayıcınızda hesaplanır; diğer araçlar yalnızca bağlantı üretir, bağlantıya tıkladığınızda girdiğiniz değer ilgili siteye gider.",
@@ -1093,6 +1102,9 @@
         navAbout: "About",
         navAuthor: "Author",
         navTools: "Tools",
+        araLabel: "Search",
+        araTitle: "Search",
+        searchHint: "Press / to search",
         mapListT: "Entries",
         araclarT: "Foreign policy toolkit",
         araclarD: "OSINT helpers. The file digest runs entirely in your browser; the other tools only build links, and the value you enter goes to the target site only when you click one.",
@@ -2087,20 +2099,39 @@
       box.append(grid);
     }
 
+    let searchSeq = 0;
+
     async function runSearch(q) {
+      const isEn = lang() === "en";
       const box = document.getElementById("search-results");
+      const seq = ++searchSeq;
+      // PostgREST or() ayiricilari: virgul ve parantezler temizlenir; array literali icin tirnak kacisi.
       const term = q.replace(/[,()]/g, " ").trim();
       if (!term) return box.replaceChildren();
-      box.replaceChildren(el("p", "meta", "Aranıyor…"));
+      box.replaceChildren(el("p", "meta", isEn ? "Searching…" : "Aranıyor…"));
+      const tagTerm = term.replace(/["{}\\s]/g, " ");
+      const filter = `title.ilike.%${term}%,excerpt.ilike.%${term}%,tags.cs.{"${tagTerm}"}`;
       const { data, error } = await sb
         .from("articles")
         .select("id,title,excerpt,category,author,created_at,cover_url")
         .eq("published", true)
-        .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`)
+        .or(filter)
         .order("created_at", { ascending: false })
         .limit(30);
-      if (error) return box.replaceChildren(el("p", "meta", (lang() === "en" ? "Search failed: " : "Arama yapılamadı: ") + error.message));
-      box.replaceChildren(...((data || []).length ? data.map((a) => postCardEl(a, "h2")) : [el("p", "meta", "Sonuç bulunamadı.")]));
+      if (seq !== searchSeq) return; // daha yeni bir arama basladiysa eski yaniti yoksay
+      if (error) return box.replaceChildren(el("p", "meta", (isEn ? "Search failed: " : "Arama yapılamadı: ") + error.message));
+      const rows = data || [];
+      const shown = q.trim();
+      if (!rows.length) {
+        box.replaceChildren(
+          el("p", "meta search-empty", (isEn ? `No results for “${shown}”.` : `“${shown}” için sonuç bulunamadı.`) + " " + (isEn ? "Try a different keyword or browse by tag." : "Farklı bir kelime deneyin veya etiketlere göz atın."))
+        );
+        return;
+      }
+      const countText = isEn
+        ? `${rows.length} result${rows.length === 1 ? "" : "s"} for “${shown}”`
+        : `“${shown}” için ${rows.length} sonuç bulundu`;
+      box.replaceChildren(el("p", "meta search-count", countText), ...rows.map((a) => postCardEl(a, "h2")));
     }
 
     async function loadTag(tag) {
@@ -2196,6 +2227,22 @@
       const q = document.getElementById("search-input").value.trim();
       history.pushState(null, "", "/ara" + (q ? "?q=" + encodeURIComponent(q) : ""));
       showView();
+    });
+
+    // "/" kisayolu: yazarken degil, herhangi bir sayfadayken aramaya odaklanir.
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      const input = document.getElementById("search-input");
+      if (currentRoute.view !== "ara") {
+        history.pushState(null, "", "/ara");
+        showView();
+      }
+      input.focus();
+      input.select();
     });
 
     function toolCard(title, desc, nodes) {
