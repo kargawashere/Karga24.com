@@ -531,15 +531,23 @@
     /* Tur 66: author card gains the faint editorial grid; its link becomes a 44px pill like share buttons */
     .author-card { margin-top: 36px; padding: 24px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 20px; background-color: var(--soft); background-image: linear-gradient(rgba(127,127,127,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,127,127,0.07) 1px, transparent 1px); background-size: 36px 36px, 36px 36px; display: flex; gap: 20px; align-items: center; }
     .author-photo-wrap { width: 96px; height: 96px; flex-shrink: 0; }
-    .author-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
-    .author-photo-fallback { width: 96px; height: 96px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 28px; letter-spacing: 0.04em; border: 2px solid var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .author-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; border: 3px solid var(--accent); box-shadow: 0 0 0 5px var(--soft), 0 6px 20px rgba(0,0,0,0.18); }
+    .author-photo-fallback { width: 96px; height: 96px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 28px; letter-spacing: 0.04em; border: 3px solid var(--accent); box-shadow: 0 0 0 5px var(--soft), 0 6px 20px rgba(0,0,0,0.18); }
     .author-info { min-width: 0; }
     .author-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
     .author-name { font-weight: 800; font-size: 23px; line-height: 1.2; margin-top: 4px; }
-    .author-role { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-top: 4px; }
-    .author-bio { color: var(--dim); font-size: 15px; line-height: 1.6; margin-top: 10px; }
-    .author-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
-    .author-link:hover, .author-link:focus-visible { color: var(--accent); border-color: var(--accent); }
+    .author-role { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 10px; margin-top: 8px; }
+    .author-bio { color: var(--dim); font-size: 15px; line-height: 1.6; margin-top: 12px; }
+    .author-stat { font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: 0.04em; margin-top: 10px; }
+    .author-stat:empty { display: none; }
+    .author-card { animation: authorCardIn 0.6s ease backwards; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .author-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,0.22); }
+    @keyframes authorCardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .author-card, .author-card:hover { animation: none; transition: none; transform: none; }
+    }
+    .author-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; padding: 0 0 2px; transition: color 0.15s, letter-spacing 0.2s; }
+    .author-link:hover, .author-link:focus-visible { color: var(--accent); letter-spacing: 0.01em; }
     /* Tur 74: yazar sayfası zaman çizgisi akışı; öğeler kaydırdıkça sırayla belirir */
     .author-view-hero { margin-top: 28px; }
     .stream { position: relative; margin: 12px 0 56px; padding-left: 28px; border-left: 2px solid var(--line); }
@@ -1022,6 +1030,10 @@
         aboutTitle: "karga24 nedir?",
         aboutText: "Resmi açıklamaların arkasına bakan bağımsız bir dış politika yayını. Raporlar, makaleler ve veriyle konuşan analizler.",
         aboutBtn: "Hakkında →",
+        authorKicker: "Yazar",
+        authorRole: "karga24 kurucusu ve yazarı",
+        authorBio: "Dış politika ve uluslararası ilişkilere dair yazıyorum. Resmi açıklamaların arkasında ne olduğu beni hep ilgilendirdi; güç dengelerini, diplomasinin sessiz pazarlıklarını ve sahadaki gelişmeleri sade bir dille anlatmaya çalışıyorum.",
+        authorAboutLink: "Hakkında sayfasına git →",
         aboutWhyT: "Neden var?",
         aboutWhyD: "Resmi açıklamalar olayın yalnızca bir yüzünü gösterir. karga24, o açıklamaların arkasına bakmak, bağlamı ve kaynağı ortaya koymak için var.",
         aboutHowT: "Nasıl çalışıyoruz?",
@@ -1097,6 +1109,10 @@
         aboutTitle: "What is karga24?",
         aboutText: "An independent foreign policy outlet that looks behind official statements. Reports, essays and analysis that speak through data.",
         aboutBtn: "About →",
+        authorKicker: "Author",
+        authorRole: "karga24 founder and author",
+        authorBio: "I write about foreign policy and international relations. What lies behind official statements has always interested me; I try to explain power balances, the quiet bargaining of diplomacy and what is happening on the ground in plain language.",
+        authorAboutLink: "Go to About page →",
         aboutWhyT: "Why it exists",
         aboutWhyD: "Official statements show only one side of events. karga24 exists to look behind those statements and bring context and sources to light.",
         aboutHowT: "How we work",
@@ -1158,6 +1174,17 @@
       }));
     }
 
+    let authorStat = null;
+    function renderAuthorStat() {
+      const node = document.querySelector("#author-hero .author-stat");
+      if (!node || !authorStat) return;
+      const trFrom = ["Ocak'tan", "Şubat'tan", "Mart'tan", "Nisan'dan", "Mayıs'tan", "Haziran'dan", "Temmuz'dan", "Ağustos'tan", "Eylül'den", "Ekim'den", "Kasım'dan", "Aralık'tan"];
+      const enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      node.textContent = currentLang === "en"
+        ? `${authorStat.count} pieces · since ${enMonths[authorStat.month]} ${authorStat.year}`
+        : `${authorStat.count} yazı · ${authorStat.year} ${trFrom[authorStat.month]} beri`;
+    }
+
     function setLang(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
@@ -1176,6 +1203,7 @@
       document.getElementById("lang").dataset.active = lang;
       renderThemeIcon();
       renderClocks();
+      renderAuthorStat();
       localStorage.setItem("karga24-lang", lang);
     }
 
@@ -1784,14 +1812,20 @@
       photoWrap.append(photo);
 
       const info = el("div", "author-info");
-      const aboutLink = el("a", "author-link", "Hakkında sayfasına git →");
+      const aboutLink = el("a", "author-link");
       aboutLink.href = "/hakkinda";
+      const cardText = (node, key) => {
+        node.dataset.i18n = key;
+        node.textContent = dict[lang()][key];
+        return node;
+      };
       info.append(
-        el("div", "author-kicker", "Yazar"),
+        cardText(el("div", "author-kicker"), "authorKicker"),
         el("div", "author-name", name),
-        el("div", "author-role", "karga24 kurucusu ve yazarı"),
-        el("p", "author-bio", "Dış politika ve uluslararası ilişkiler üzerine raporlar, makaleler ve analizler yazar. Resmi açıklamaların arkasındaki güç ilişkilerini, diplomasinin sessiz pazarlıklarını ve sahadaki gelişmeleri okunabilir bir dille aktarır."),
-        aboutLink
+        cardText(el("div", "author-role"), "authorRole"),
+        cardText(el("p", "author-bio"), "authorBio"),
+        el("div", "author-stat"),
+        cardText(aboutLink, "authorAboutLink")
       );
 
       card.append(photoWrap, info);
@@ -1825,6 +1859,9 @@
         box.replaceChildren(el("p", "meta", lang() === "en" ? "Could not load writings." : "Yazılar yüklenemedi."));
         return;
       }
+      const oldest = new Date(data[data.length - 1].created_at);
+      authorStat = { count: data.length, year: oldest.getFullYear(), month: oldest.getMonth() };
+      renderAuthorStat();
       const items = data.map(streamItem);
       items.push(el("p", "stream-end", lang() === "en" ? "— end of archive" : "— arşivin sonu"));
       box.replaceChildren(...items);
