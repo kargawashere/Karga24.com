@@ -571,6 +571,27 @@
     .tool-link { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; transition: color 0.15s, border-color 0.15s; }
     .tool-link:hover, .tool-link:focus-visible { color: var(--accent); border-color: var(--accent); }
     @media (max-width: 720px) { .tools-grid { grid-template-columns: 1fr; } }
+    /* Tur 90: harita görünümü (Supabase map_features verisi, panelden yönetilir) */
+    .map-wrap { margin: 24px 0 56px; }
+    .map-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .map-chip { min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+    .map-chip:hover, .map-chip:focus-visible, .map-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+    .map-canvas { height: 620px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: #0f1012; }
+    .map-side { border: 1px solid var(--line); border-radius: 20px; background: var(--soft); padding: 18px; display: flex; flex-direction: column; min-height: 0; }
+    .map-side-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.01em; }
+    .map-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 560px; }
+    .map-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
+    .map-item:hover, .map-item:focus-visible { border-color: var(--accent); }
+    .map-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--line); }
+    .map-item-name { font-weight: 700; }
+    .map-item-meta { display: block; font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.04em; margin-top: 2px; }
+    .map-popup h3 { font-size: 15px; margin-bottom: 4px; color: #17181a; }
+    .map-popup p { font-size: 13px; line-height: 1.5; color: #333; margin: 0; }
+    .map-popup .map-item-meta { color: #666; }
+    .map-empty { color: var(--dim); font-size: 14px; padding: 8px 2px; }
+    body.dark .map-canvas .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.82) saturate(0.7); }
+    @media (max-width: 900px) { .map-layout { grid-template-columns: 1fr; } .map-canvas { height: 460px; } .map-list { max-height: 260px; } }
     /* Tur 80: hero/header cilası: cam etkili sticky başlık, hero giriş animasyonu, yan kart görsel hover */
     header.top { background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); }
     @keyframes heroIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -649,6 +670,11 @@
     }
     body.dark .about .btn { color: #17181a; }
     .about .btn:hover { opacity: 0.88; }
+
+    .about-page { max-width: 720px; }
+    .about-page h2 { font-size: 22px; letter-spacing: -0.01em; margin: 28px 0 8px; border-left: 3px solid var(--accent); padding-left: 12px; }
+    .about-page p, .about-page li { line-height: 1.7; }
+    .about-page ul { padding-left: 20px; margin: 0; }
 
     /* Tur 60: footer becomes a dark editorial closing band matching the about panel */
     footer {
@@ -869,7 +895,16 @@
         <h1 data-i18n="hT"></h1>
         <p data-i18n="hD"></p>
       </div>
-      <div class="empty" data-i18n="emptyText"></div>
+      <div class="map-wrap">
+        <div class="map-toolbar" id="map-filters" role="toolbar" aria-label="Harita filtreleri"></div>
+        <div class="map-layout">
+          <div class="map-canvas" id="map-canvas" role="region" aria-label="Harita"></div>
+          <aside class="map-side" aria-label="Harita kayıtları">
+            <h2 class="map-side-title" data-i18n="mapListT"></h2>
+            <div class="map-list" id="map-list"></div>
+          </aside>
+        </div>
+      </div>
     </section>
 
     <section class="view" data-view="podcast">
@@ -886,6 +921,19 @@
         <span class="label" data-i18n="navAbout"></span>
         <h1 data-i18n="aboutTitle"></h1>
         <p data-i18n="aboutText"></p>
+      </div>
+      <div class="about-page">
+        <h2 data-i18n="aboutWhyT"></h2>
+        <p data-i18n="aboutWhyD"></p>
+        <h2 data-i18n="aboutHowT"></h2>
+        <p data-i18n="aboutHowD"></p>
+        <h2 data-i18n="aboutWhatT"></h2>
+        <ul>
+          <li data-i18n="aboutW1"></li>
+          <li data-i18n="aboutW2"></li>
+          <li data-i18n="aboutW3"></li>
+          <li data-i18n="aboutW4"></li>
+        </ul>
       </div>
     </section>
     <section class="view" data-view="yazar">
@@ -935,6 +983,7 @@
         navAbout: "Hakkında",
         navAuthor: "Yazar",
         navTools: "Araçlar",
+        mapListT: "Kayıtlar",
         araclarT: "Dış politika araçları",
         araclarD: "OSINT yardımcıları. Dosya özeti tamamen tarayıcınızda hesaplanır; diğer araçlar yalnızca bağlantı üretir, bağlantıya tıkladığınızda girdiğiniz değer ilgili siteye gider.",
         authorViewT: "Yazılar akışı",
@@ -973,6 +1022,15 @@
         aboutTitle: "karga24 nedir?",
         aboutText: "Resmi açıklamaların arkasına bakan bağımsız bir dış politika yayını. Raporlar, makaleler ve veriyle konuşan analizler.",
         aboutBtn: "Hakkında →",
+        aboutWhyT: "Neden var?",
+        aboutWhyD: "Resmi açıklamalar olayın yalnızca bir yüzünü gösterir. karga24, o açıklamaların arkasına bakmak, bağlamı ve kaynağı ortaya koymak için var.",
+        aboutHowT: "Nasıl çalışıyoruz?",
+        aboutHowD: "Her analiz kaynaklarıyla birlikte yayınlanır. Veriyi grafiğe dökmeden önce kaynağını, tarihini ve yöntemini açıkça belirtiriz. Doğrulanmamış iddiaları doğrulanmamış olarak etiketleriz.",
+        aboutWhatT: "Neler bulacaksın?",
+        aboutW1: "Yazılar: uzun form analizler ve makaleler",
+        aboutW2: "Bülten: haftalık kısa notlar ve öne çıkan sinyaller",
+        aboutW3: "Veri raporları: grafikler, karşılaştırmalar ve kaynaklı raporlar",
+        aboutW4: "Harita ve infografikler: anlaşma ağları ve bölgesel görseller",
         yT: "Yazılar",
         yD: "Makaleler ve uzun analizler burada yayınlanacak.",
         bT: "Bülten",
@@ -1000,6 +1058,7 @@
         navAbout: "About",
         navAuthor: "Author",
         navTools: "Tools",
+        mapListT: "Entries",
         araclarT: "Foreign policy toolkit",
         araclarD: "OSINT helpers. The file digest runs entirely in your browser; the other tools only build links, and the value you enter goes to the target site only when you click one.",
         authorViewT: "Writing stream",
@@ -1038,6 +1097,15 @@
         aboutTitle: "What is karga24?",
         aboutText: "An independent foreign policy outlet that looks behind official statements. Reports, essays and analysis that speak through data.",
         aboutBtn: "About →",
+        aboutWhyT: "Why it exists",
+        aboutWhyD: "Official statements show only one side of events. karga24 exists to look behind those statements and bring context and sources to light.",
+        aboutHowT: "How we work",
+        aboutHowD: "Every analysis is published with its sources. Before a figure becomes a chart, we state its source, date and method. Unverified claims are labelled as unverified.",
+        aboutWhatT: "What you will find",
+        aboutW1: "Essays: long-form analysis and articles",
+        aboutW2: "Bulletin: weekly short notes and key signals",
+        aboutW3: "Data reports: charts, comparisons and sourced reports",
+        aboutW4: "Maps and infographics: agreement networks and regional visuals",
         yT: "Essays",
         yD: "Essays and long-form analysis will be published here.",
         bT: "Bulletin",
@@ -1834,6 +1902,7 @@
       }
       if (view === "etiket" && parts[1]) loadTag(decodeURIComponent(parts[1]));
       if (view === "yazar") loadAuthorPage();
+      if (view === "harita") loadMapView();
     }
 
     window.addEventListener("routechange", route);
@@ -2000,6 +2069,113 @@
         );
       });
       return [f.wrap, out];
+    }
+
+    const MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    let mapView = null;
+    let mapGroup = null;
+    let mapFeatures = [];
+    let mapFaction = "";
+
+    function mapFeatureLayer(f) {
+      if (f.kind === "region" && f.geometry) {
+        return window.L.geoJSON({ type: "Feature", properties: {}, geometry: f.geometry }, {
+          style: { color: f.color, fillColor: f.color, fillOpacity: 0.28, weight: 2 }
+        });
+      }
+      return window.L.circleMarker([f.lat, f.lng], { radius: 7, color: f.color, fillColor: f.color, fillOpacity: 0.9, weight: 2 });
+    }
+
+    function mapPopup(f) {
+      const box = el("div", "map-popup");
+      box.append(el("h3", null, f.name));
+      if (f.faction) box.append(el("span", "map-item-meta", f.faction));
+      if (f.description) box.append(el("p", null, f.description));
+      return box;
+    }
+
+    function drawMap() {
+      mapGroup.clearLayers();
+      const shown = mapFeatures.filter((f) => !mapFaction || f.faction === mapFaction);
+      shown.forEach((f) => {
+        const layer = mapFeatureLayer(f);
+        layer.bindPopup(mapPopup(f));
+        mapGroup.addLayer(layer);
+      });
+      if (shown.length) mapView.fitBounds(mapGroup.getBounds(), { padding: [30, 30], maxZoom: 6 });
+    }
+
+    function renderMapFilters() {
+      const box = document.getElementById("map-filters");
+      const factions = [...new Set(mapFeatures.map((f) => f.faction).filter(Boolean))];
+      const make = (label, value) => {
+        const b = el("button", "map-chip", label);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(mapFaction === value));
+        b.addEventListener("click", () => {
+          mapFaction = value;
+          renderMapFilters();
+          drawMap();
+          renderMapList();
+        });
+        return b;
+      };
+      box.replaceChildren(make(lang() === "en" ? "All" : "Tümü", ""), ...factions.map((f) => make(f, f)));
+    }
+
+    function renderMapList() {
+      const list = document.getElementById("map-list");
+      const shown = mapFeatures.filter((f) => !mapFaction || f.faction === mapFaction);
+      if (!shown.length) return list.replaceChildren(el("p", "map-empty", lang() === "en" ? "No map entries yet." : "Henüz harita kaydı yok."));
+      list.replaceChildren(...shown.map((f) => {
+        const b = el("button", "map-item");
+        b.type = "button";
+        const dot = el("span", "map-dot");
+        dot.style.background = f.color;
+        const text = el("span");
+        text.append(el("span", "map-item-name", f.name), el("span", "map-item-meta", f.faction || (f.kind === "region" ? (lang() === "en" ? "Region" : "Bölge") : (lang() === "en" ? "Point" : "Nokta"))));
+        b.append(dot, text);
+        b.addEventListener("click", () => {
+          if (f.kind === "region" && f.geometry) {
+            const bounds = window.L.geoJSON({ type: "Feature", properties: {}, geometry: f.geometry }).getBounds();
+            mapView.fitBounds(bounds, { padding: [30, 30], maxZoom: 7 });
+          } else {
+            mapView.flyTo([f.lat, f.lng], 6);
+          }
+        });
+        return b;
+      }));
+    }
+
+    async function loadMapView() {
+      const canvas = document.getElementById("map-canvas");
+      if (!canvas) return;
+      try {
+        loadCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+        await loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+      } catch (e) {
+        return document.getElementById("map-list").replaceChildren(el("p", "map-empty", "Harita kütüphanesi yüklenemedi."));
+      }
+      if (!window.L) return;
+      if (!mapView) {
+        mapView = window.L.map(canvas, { worldCopyJump: true }).setView([30, 40], 4);
+        window.L.tileLayer(MAP_TILES, { maxZoom: 19, attribution: "&copy; OpenStreetMap katkıcıları" }).addTo(mapView);
+        mapGroup = window.L.featureGroup().addTo(mapView);
+      }
+      const { data, error } = await sb
+        .from("map_features")
+        .select("id,name,kind,faction,color,lat,lng,geometry,description")
+        .eq("published", true)
+        .order("created_at", { ascending: true });
+      if (error) {
+        document.getElementById("map-list").replaceChildren(el("p", "map-empty", lang() === "en" ? "Map data could not be loaded." : "Harita verisi yüklenemedi."));
+        return;
+      }
+      mapFeatures = data || [];
+      renderMapFilters();
+      drawMap();
+      renderMapList();
+      mapView.invalidateSize();
     }
 
     const toolsGrid = document.getElementById("tools-grid");
