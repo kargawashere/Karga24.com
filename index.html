@@ -625,6 +625,12 @@
     .related { margin-top: 44px; }
     .related .aside-title { margin-bottom: 14px; }
 
+    /* Okuma deneyimi: okuma süresi, paylaşım, header gölgesi, kategori hover */
+    header.top { transition: box-shadow 0.25s ease; }
+    header.top.scrolled { box-shadow: 0 8px 24px rgba(0,0,0,0.10); }
+    body.dark header.top.scrolled { box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
+    .cat:hover, .cat:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0,0,0,0.18); }
+
     /* Tur 59: section page heads share the label pill + accent-bar editorial language */
     .view-head { padding: 28px 0 20px; border-bottom: 1px solid var(--line); }
     .view-head .label { margin-bottom: 12px; background: var(--soft); border: 1px solid var(--line); color: var(--accent); padding: 3px 10px; border-radius: 999px; }
@@ -1158,6 +1164,7 @@
     ];
 
     let currentLang = "tr";
+    let currentRoute = { view: "home", parts: [] };
 
     const clockFormatters = new Map();
 
@@ -1257,7 +1264,11 @@
     }
 
     document.querySelectorAll("#lang button").forEach((btn) => {
-      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+      btn.addEventListener("click", () => {
+        if (btn.dataset.lang === currentLang) return;
+        setLang(btn.dataset.lang);
+        window.dispatchEvent(new CustomEvent("langchange"));
+      });
     });
 
     document.getElementById("theme").addEventListener("click", () => {
@@ -1439,10 +1450,25 @@
       latest.classList.remove("hidden");
       latest.replaceChildren(...data.slice(0, 3).map(rowEl));
 
+      publishedArticles = data;
+      renderCategoryViews(data);
+    }
+
+    let publishedArticles = null;
+
+    function renderCategoryViews(data) {
       Object.keys(CAT).forEach((cat) => {
         const items = data.filter((a) => a.category === cat);
         if (!items.length) return;
         const view = document.querySelector(`[data-view="${cat}"]`);
+        if (!view) return;
+        let slot = view.querySelector(".cat-slot");
+        if (!slot) {
+          slot = el("div", "cat-slot");
+          const empty = view.querySelector(".empty");
+          if (empty) empty.replaceWith(slot);
+          else view.append(slot);
+        }
         const PAGE = 12;
         let shown = 0;
         const grid = el("div", "post-grid");
@@ -1456,8 +1482,7 @@
         };
         more.addEventListener("click", showMore);
         showMore();
-        view.querySelector(".empty").replaceWith(grid);
-        grid.after(more);
+        slot.replaceChildren(grid, more);
       });
     }
 
@@ -1582,10 +1607,16 @@
       });
     }
 
+    function readingMinutes(raw) {
+      const text = String(raw || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ");
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      return words ? Math.max(1, Math.round(words / 200)) : 0;
+    }
+
     async function loadArticle(id) {
       const root = document.getElementById("article");
       root.className = "article-main status";
-      root.textContent = "Yükleniyor…";
+      root.textContent = lang() === "en" ? "Loading…" : "Yükleniyor…";
       const { data, error } = await sb
         .from("articles")
         .select("*")
@@ -1594,7 +1625,7 @@
         .maybeSingle();
       if (error || !data) {
         setDefaultMeta();
-        root.textContent = "Yazı bulunamadı.";
+        root.textContent = lang() === "en" ? "Article not found." : "Yazı bulunamadı.";
         return;
       }
       root.className = "article-main";
@@ -1611,10 +1642,13 @@
       setMeta("twitter:image", data.cover_url || "https://karga24.com/logo.png");
       setCanonical("https://karga24.com/yazi/" + data.id);
       setArticleJsonLd(data, desc);
+      const mins = readingMinutes(data.body || "");
+      const metaLine = fmtDate(data.created_at) + " · " + (data.author || "Berkan Yeşilesma")
+        + (mins ? " · " + mins + (lang() === "en" ? " min read" : " dk okuma") : "");
       root.replaceChildren(
         el("span", "label", CAT[data.category] ? CAT[data.category][lang()] : data.category),
         el("h1", null, data.title),
-        el("div", "meta", fmtDate(data.created_at) + " · " + (data.author || "Berkan Yeşilesma"))
+        el("div", "meta", metaLine)
       );
       if (data.cover_url) {
         const cover = el("img", "cover");
@@ -1839,8 +1873,17 @@
     }
 
     function shareRow(a) {
+      const isEn = lang() === "en";
       const url = location.origin + "/yazi/" + a.id;
       const row = el("div", "share");
+      if (typeof navigator.share === "function") {
+        const share = el("button", "share-btn", isEn ? "Share" : "Paylaş");
+        share.type = "button";
+        share.addEventListener("click", () => {
+          navigator.share({ title: a.title, url }).catch(() => {});
+        });
+        row.append(share);
+      }
       const x = el("a", "share-btn", "X");
       x.href = "https://twitter.com/intent/tweet?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(a.title);
       x.target = "_blank";
@@ -1849,11 +1892,32 @@
       wa.href = "https://wa.me/?text=" + encodeURIComponent(a.title + " " + url);
       wa.target = "_blank";
       wa.rel = "noopener";
-      const copy = el("button", "share-btn", "Bağlantıyı kopyala");
+      const copyLabel = isEn ? "Copy link" : "Bağlantıyı kopyala";
+      const copy = el("button", "share-btn", copyLabel);
       copy.type = "button";
+      let copyTimer = null;
       copy.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(url);
-        copy.textContent = "Kopyalandı ✓";
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(url);
+          ok = true;
+        } catch {
+          // Pano API'si yoksa/engellendiyse eski usul kopyalama
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.append(ta);
+          ta.select();
+          try { ok = document.execCommand("copy"); } catch { ok = false; }
+          ta.remove();
+        }
+        copy.textContent = ok
+          ? (isEn ? "Copied ✓" : "Kopyalandı ✓")
+          : (isEn ? "Could not copy" : "Kopyalanamadı");
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => { copy.textContent = copyLabel; }, 2000);
       });
       row.append(x, wa, copy);
       return row;
@@ -1862,7 +1926,7 @@
     function authorCard(a) {
       const name = a.author || "Berkan Yeşilesma";
       const card = el("section", "author-card");
-      card.setAttribute("aria-label", "Yazar");
+      card.setAttribute("aria-label", lang() === "en" ? "Author" : "Yazar");
 
       const photoWrap = el("div", "author-photo-wrap");
       const photo = el("img", "author-photo");
@@ -1949,7 +2013,7 @@
         .order("created_at", { ascending: false })
         .limit(4);
       if (!data || !data.length) return;
-      box.append(el("div", "aside-title", "İlgili yazılar"));
+      box.append(el("div", "aside-title", lang() === "en" ? "Related" : "İlgili yazılar"));
       const grid = el("div", "post-grid");
       grid.append(...data.map(postCardEl));
       box.append(grid);
@@ -1989,9 +2053,36 @@
       sb.from("page_views").insert({ path: location.pathname, referrer: document.referrer || null }).then(() => {}, () => {});
     }
 
+    // Dil değişince açık görünümdeki dinamik (Supabase'ten gelen) içeriği yeni dille yeniden çizer.
+    function refreshForLang() {
+      const { view, parts } = currentRoute;
+      if (publishedArticles) {
+        // Ana sayfa kartları, son içerikler ve kategori ızgaraları gizliyken de yeni dile geçsin.
+        const featured = publishedArticles.find((a) => a.featured) || publishedArticles[0];
+        const rest = publishedArticles.filter((a) => a !== featured);
+        const hero = document.querySelector(".hero > a.card");
+        if (hero) fillCard(hero, featured, "h1", true);
+        document.querySelectorAll(".side > a.card").forEach((card, i) => {
+          if (rest[i]) fillCard(card, rest[i], "h2");
+        });
+        const latest = document.querySelector('[data-view="home"] .list');
+        if (latest && !latest.classList.contains("hidden")) latest.replaceChildren(...publishedArticles.slice(0, 3).map(rowEl));
+        renderCategoryViews(publishedArticles);
+      }
+      if (view === "yazi" && parts[1]) { loadArticle(parts[1]); return; }
+      if (view === "yazar") { authorStreamLoaded = false; loadAuthorPage(); return; }
+      if (view === "harita") { renderMapFilters(); renderMapList(); return; }
+      if (view === "ara") {
+        const q = new URLSearchParams(location.search).get("q") || "";
+        if (q) runSearch(q);
+      }
+      if (view === "etiket" && parts[1]) loadTag(decodeURIComponent(parts[1]));
+    }
+
     function route(e) {
       const view = e.detail.view;
       const parts = e.detail.parts;
+      currentRoute = { view, parts };
       logPageView();
       document.getElementById("progress").classList.toggle("hidden", view !== "yazi");
       if (view !== "yazi") setDefaultMeta();
@@ -2007,6 +2098,7 @@
     }
 
     window.addEventListener("routechange", route);
+    window.addEventListener("langchange", refreshForLang);
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
@@ -2021,6 +2113,8 @@
       scrollTicking = true;
       requestAnimationFrame(() => {
         scrollTicking = false;
+        const top = document.querySelector("header.top");
+        if (top) top.classList.toggle("scrolled", window.scrollY > 8);
         const bar = document.getElementById("progress");
         if (bar.classList.contains("hidden")) return;
         const h = document.documentElement;
