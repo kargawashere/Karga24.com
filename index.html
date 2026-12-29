@@ -766,6 +766,7 @@
       <div class="tools">
         <a href="/ara" class="theme-btn" aria-label="Ara">🔍</a>
         <button type="button" class="theme-btn" id="theme" aria-label="Tema"></button>
+        <button type="button" class="theme-btn" id="music-btn" aria-label="Müziği kapat" aria-pressed="true">🎵</button>
         <div class="lang-switch" id="lang">
           <button type="button" data-lang="tr" aria-label="Türkçe (TR)">TR</button>
           <button type="button" data-lang="en" aria-label="English (EN)">EN</button>
@@ -975,6 +976,8 @@
     </nav>
     <p class="footer-copy" data-i18n="footerCopy"></p>
   </footer>
+
+  <audio id="bg-music" src="/audio/ambience.mp3" loop preload="none"></audio>
 
   <script>
     const dict = {
@@ -1260,6 +1263,51 @@
     setTheme(localStorage.getItem("karga24-theme") !== "light");
     showView();
     setInterval(renderClocks, 30000);
+
+    const bgMusic = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
+    let musicOn = localStorage.getItem("karga24-music") !== "off";
+    let onHome = true;
+    bgMusic.volume = 0.35;
+
+    function renderMusicBtn() {
+      musicBtn.textContent = musicOn ? "🎵" : "🔇";
+      musicBtn.setAttribute("aria-pressed", String(musicOn));
+      musicBtn.setAttribute("aria-label", musicOn ? "Müziği kapat" : "Müziği aç");
+    }
+
+    function playMusic() {
+      if (!musicOn || !onHome) return;
+      bgMusic.play().catch(() => {});
+    }
+
+    function setMusic(on) {
+      musicOn = on;
+      localStorage.setItem("karga24-music", on ? "on" : "off");
+      renderMusicBtn();
+      if (on) playMusic();
+      else bgMusic.pause();
+    }
+
+    function syncMusic(view) {
+      onHome = view === "home";
+      if (onHome) playMusic();
+      else bgMusic.pause();
+    }
+
+    musicBtn.addEventListener("click", () => setMusic(!musicOn));
+    window.addEventListener("routechange", (e) => syncMusic(e.detail.view));
+
+    const firstPart = location.pathname.split("/").filter(Boolean)[0];
+    syncMusic(!firstPart || !document.querySelector(`[data-view="${firstPart}"]`) ? "home" : firstPart);
+    renderMusicBtn();
+
+    const onFirstGesture = () => {
+      if (musicOn && onHome && bgMusic.paused) playMusic();
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+      window.addEventListener(evt, onFirstGesture, { passive: true });
+    });
   </script>
 
   <script type="module">
