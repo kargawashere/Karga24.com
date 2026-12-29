@@ -701,6 +701,7 @@
     body.dark footer .logo .num { color: #17181a; }
     footer .logo-img { filter: invert(1); mix-blend-mode: screen; }
     footer p { font-size: 14px; margin-top: 4px; }
+    .footer-copy { margin-top: 16px; font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,0.5); letter-spacing: 0.04em; }
     .footer-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
     .footer-nav a { color: rgba(255,255,255,0.78); text-decoration: none; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background: rgba(255,255,255,0.06); transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
     .footer-nav a:hover { color: #ffb0a8; border-color: #ffb0a8; background: rgba(212,52,43,0.18); }
@@ -969,11 +970,10 @@
   <footer>
     <div class="logo"><img src="/logo-sm.png" alt="" class="logo-img" width="37" height="42" loading="lazy" decoding="async">karga<span class="num">24</span></div>
     <nav class="footer-nav" id="footer-nav" aria-label="Alt navigasyon">
-      <a href="/yazilar" data-i18n="navEssays"></a>
-      <a href="/veri" data-i18n="navData"></a>
       <a href="/araclar" data-i18n="navTools"></a>
       <a href="/hakkinda" data-i18n="navAbout"></a>
     </nav>
+    <p class="footer-copy" data-i18n="footerCopy"></p>
   </footer>
 
   <script>
@@ -1030,6 +1030,7 @@
         aboutTitle: "karga24 nedir?",
         aboutText: "Resmi açıklamaların arkasına bakan bağımsız bir dış politika yayını. Raporlar, makaleler ve veriyle konuşan analizler.",
         aboutBtn: "Hakkında →",
+        footerCopy: "© 2026 karga24 · Kurucu: Berkan Yeşilesma · Tüm hakları saklıdır.",
         authorKicker: "Yazar",
         authorRole: "karga24 kurucusu ve yazarı",
         authorBio: "Dış politika ve uluslararası ilişkilere dair yazıyorum. Resmi açıklamaların arkasında ne olduğu beni hep ilgilendirdi; güç dengelerini, diplomasinin sessiz pazarlıklarını ve sahadaki gelişmeleri sade bir dille anlatmaya çalışıyorum.",
@@ -1107,6 +1108,7 @@
         aboutTitle: "What is karga24?",
         aboutText: "An independent foreign policy outlet that looks behind official statements. Reports, essays and analysis that speak through data.",
         aboutBtn: "About →",
+        footerCopy: "© 2026 karga24 · Founder: Berkan Yeşilesma · All rights reserved.",
         authorKicker: "Author",
         authorRole: "karga24 founder and author",
         authorBio: "I write about foreign policy and international relations. What lies behind official statements has always interested me; I try to explain power balances, the quiet bargaining of diplomacy and what is happening on the ground in plain language.",
